@@ -1671,3 +1671,17 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-39 (#169, BLG-01, BLG-04, BLG-08, BLG-10, GEN-08 — Blog Post Editor)
+
+Prompt:
+Implement #169 [M2-39] Blog Post Editor (Draft/Published, Tags & Validated Image Upload) at frontend/src/app/blog/new/page.tsx, frontend/src/app/blog/[id]/edit/page.tsx, and frontend/src/components/blog/editor/ with Draft/Published toggle, tag management, and validated image upload/deletion.
+
+How the output was used:
+Built BlogPostEditor under frontend/src/components/blog/editor/ (title/excerpt/content validation aligned with CreatePostDto/UpdatePostDto, Draft/Published toggle, tag slug chip manager up to 20 tags, JPEG/PNG/GIF/WebP 5MB validated image upload/queuing and ConfirmDialog-guarded deletion) and Dynamic SSR RequireAuth-protected routes /blog/new and /blog/[id]/edit. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
