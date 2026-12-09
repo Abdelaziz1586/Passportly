@@ -1,0 +1,345 @@
+name: GitHub Projects Board Sync
+
+on:
+  create:
+  push:
+    branches:
+      - 'feature/**'
+      - 'fix/**'
+      - 'chore/**'
+      - 'refactor/**'
+      - 'docs/**'
+  pull_request:
+    branches:
+      - develop
+    types:
+      - opened
+      - reopened
+      - ready_for_review
+      - converted_to_draft
+      - closed
+  issues:
+    types:
+      - opened
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: project-board-sync-${{ github.event.pull_request.head.ref || github.ref_name || github.event.ref || github.event.issue.number || 'default' }}
+  cancel-in-progress: false
+
+jobs:
+  sync-project-status:
+    name: Sync Issue Status on Project #4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PROJECT_TOKEN is configured
+        env:
+          HAS_PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN != '' }}
+        if: ${{ env.HAS_PROJECT_TOKEN == 'false' }}
+        run: |
+          echo "::error::Repository secret PROJECT_TOKEN is not set. Create a classic PAT with 'repo' and 'project' scopes and save it as Actions secret PROJECT_TOKEN so this workflow can update GitHub Project #4."
+          exit 1
+
+      - name: Update GitHub Project Status
+        uses: actions/github-script@v7
+        env:
+          PROJECT_OWNER: Abdelaziz1586
+          PROJECT_NUMBER: '4'
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const projectOwner = process.env.PROJECT_OWNER;
+            const projectNumber = Number(process.env.PROJECT_NUMBER);
+            const repoOwner = context.repo.owner;
+            const repoName = context.repo.repo;
+            const eventName = context.eventName;
+            const action = context.payload.action;
+
+            function extractFromBranch(branchName) {
+              const numbers = new Set();
+              const m2Codes = new Set();
+              if (!branchName) return { numbers, m2Codes };
+
+              for (const m of branchName.matchAll(/#(\d+)/g)) {
+                numbers.add(Number(m[1]));
+              }
+              const parts = branchName.split('/');
+              const slug = parts.length > 1 ? parts.slice(1).join('/') : branchName;
+              const lead = slug.match(/^#?(\d+(?:-#?\d+)*)(?=[-_]|$)/);
+              if (lead) {
+                for (const d of lead[1].matchAll(/(\d+)/g)) {
+                  numbers.add(Number(d[1]));
+                }
+              }
+              for (const m of branchName.matchAll(/\bM2-(\d{2})\b/gi)) {
+                m2Codes.add(`M2-${m[1]}`);
+              }
+              return { numbers, m2Codes };
+            }
+
+            function extractFromText(text) {
+              const numbers = new Set();
+              const m2Codes = new Set();
+              if (!text) return { numbers, m2Codes };
+
+              for (const m of text.matchAll(/#(\d+)\b/g)) {
+                numbers.add(Number(m[1]));
+              }
+              for (const m of text.matchAll(/\bM2-(\d{2})\b/gi)) {
+                m2Codes.add(`M2-${m[1]}`);
+              }
+              return { numbers, m2Codes };
+            }
+
+            const candidateNumbers = new Set();
+            const candidateM2Codes = new Set();
+            let transition = null;
+
+            if (eventName === 'issues' && action === 'opened') {
+              const issue = context.payload.issue;
+              const hasM2Label = (issue.labels || []).some((l) => l.name === 'milestone-2');
+              const hasM2Title = /^\[M2-\d+\]/i.test(issue.title || '');
+              if (!hasM2Label && !hasM2Title) {
+                core.info(`Issue #${issue.number} is not tagged for Milestone 2; skipping.`);
+                return;
+              }
+              candidateNumbers.add(issue.number);
+              transition = 'TO_TODO';
+            } else if (eventName === 'create' || eventName === 'push') {
+              if (eventName === 'create' && context.payload.ref_type !== 'branch') {
+                core.info('Create event is not a branch; skipping.');
+                return;
+              }
+              const branchName =
+                eventName === 'create'
+                  ? context.payload.ref
+                  : context.ref.replace(/^refs\/heads\//, '');
+
+              if (!/^(feature|fix|chore|refactor|docs)\//.test(branchName)) {
+                core.info(`Branch '${branchName}' is not a task branch; skipping.`);
+                return;
+              }
+              const parsed = extractFromBranch(branchName);
+              parsed.numbers.forEach((n) => candidateNumbers.add(n));
+              parsed.m2Codes.forEach((c) => candidateM2Codes.add(c));
+              transition = 'TO_DOING';
+            } else if (eventName === 'pull_request') {
+              const pr = context.payload.pull_request;
+              if (!pr || pr.base?.ref !== 'develop') {
+                core.info(`PR base is '${pr?.base?.ref}', not 'develop'; skipping.`);
+                return;
+              }
+
+              // Query closingIssuesReferences (captures Closes #N and Development sidebar links)
+              const prRefQuery = `
+                query($owner: String!, $repo: String!, $prNumber: Int!) {
+                  repository(owner: $owner, name: $repo) {
+                    pullRequest(number: $prNumber) {
+                      closingIssuesReferences(first: 25) {
+                        nodes {
+                          number
+                        }
+                      }
+                    }
+                  }
+                }
+              `;
+              const prRefRes = await github.graphql(prRefQuery, {
+                owner: repoOwner,
+                repo: repoName,
+                prNumber: pr.number,
+              });
+              const linkedNodes = prRefRes.repository?.pullRequest?.closingIssuesReferences?.nodes || [];
+              for (const node of linkedNodes) {
+                candidateNumbers.add(node.number);
+              }
+
+              for (const src of [
+                extractFromText(pr.title),
+                extractFromText(pr.body),
+                extractFromBranch(pr.head?.ref),
+              ]) {
+                src.numbers.forEach((n) => candidateNumbers.add(n));
+                src.m2Codes.forEach((c) => candidateM2Codes.add(c));
+              }
+
+              if (action === 'opened' || action === 'reopened' || action === 'ready_for_review') {
+                transition = pr.draft ? 'TO_DOING' : 'TO_UNDER_REVIEW';
+              } else if (action === 'converted_to_draft') {
+                transition = 'BACK_TO_DOING_FROM_REVIEW';
+              } else if (action === 'closed') {
+                transition = pr.merged ? 'TO_DONE' : 'BACK_TO_DOING_FROM_REVIEW';
+              } else {
+                core.info(`Unhandled PR action '${action}'; skipping.`);
+                return;
+              }
+            } else {
+              core.info(`Unhandled event '${eventName}/${action}'; skipping.`);
+              return;
+            }
+
+            // Resolve any M2-XX tokens to real issue numbers
+            if (candidateM2Codes.size > 0) {
+              const allIssues = await github.paginate(github.rest.issues.listForRepo, {
+                owner: repoOwner,
+                repo: repoName,
+                state: 'all',
+                per_page: 100,
+              });
+              for (const code of candidateM2Codes) {
+                const match = allIssues.find(
+                  (i) => !i.pull_request && (i.title || '').toUpperCase().startsWith(`[${code.toUpperCase()}]`)
+                );
+                if (match) {
+                  candidateNumbers.add(match.number);
+                }
+              }
+            }
+
+            if (candidateNumbers.size === 0) {
+              core.info('No matching repository issue numbers found; nothing to update.');
+              return;
+            }
+
+            // Validate each issue number is an actual Issue (not a PR) and collect node_ids
+            const issuesToUpdate = [];
+            for (const num of candidateNumbers) {
+              try {
+                const { data } = await github.rest.issues.get({
+                  owner: repoOwner,
+                  repo: repoName,
+                  issue_number: num,
+                });
+                if (!data.pull_request) {
+                  issuesToUpdate.push({ number: num, nodeId: data.node_id });
+                }
+              } catch (err) {
+                core.info(`Skipping #${num}: ${err.message}`);
+              }
+            }
+
+            if (issuesToUpdate.length === 0) {
+              core.info('No valid issues found after validation; skipping.');
+              return;
+            }
+
+            // Fetch Project #4 metadata & Status options
+            const projectQuery = `
+              query($owner: String!, $number: Int!) {
+                user(login: $owner) {
+                  projectV2(number: $number) {
+                    id
+                    field(name: "Status") {
+                      ... on ProjectV2SingleSelectField {
+                        id
+                        options {
+                          id
+                          name
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+            const projectRes = await github.graphql(projectQuery, {
+              owner: projectOwner,
+              number: projectNumber,
+            });
+            const project = projectRes.user?.projectV2;
+            if (!project) {
+              throw new Error(`Project #${projectNumber} not found for user '${projectOwner}'.`);
+            }
+            const statusField = project.field;
+            if (!statusField) {
+              throw new Error(`Status field not found on Project #${projectNumber}.`);
+            }
+            const optionByName = {};
+            for (const opt of statusField.options || []) {
+              optionByName[opt.name] = opt.id;
+            }
+
+            const addItemMutation = `
+              mutation($projectId: ID!, $contentId: ID!) {
+                addProjectV2ItemById(input: { projectId: $projectId, contentId: $contentId }) {
+                  item {
+                    id
+                    fieldValueByName(name: "Status") {
+                      ... on ProjectV2ItemFieldSingleSelectValue {
+                        name
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const updateStatusMutation = `
+              mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                updateProjectV2ItemFieldValue(
+                  input: {
+                    projectId: $projectId
+                    itemId: $itemId
+                    fieldId: $fieldId
+                    value: { singleSelectOptionId: $optionId }
+                  }
+                ) {
+                  projectV2Item {
+                    id
+                  }
+                }
+              }
+            `;
+
+            function computeTargetStatus(currentStatus) {
+              switch (transition) {
+                case 'TO_TODO':
+                  return !currentStatus ? 'TODO' : null;
+                case 'TO_DOING':
+                  return !currentStatus || currentStatus === 'TODO' ? 'Doing' : null;
+                case 'TO_UNDER_REVIEW':
+                  return currentStatus !== 'Done (Merged)' && currentStatus !== 'Under Review'
+                    ? 'Under Review'
+                    : null;
+                case 'BACK_TO_DOING_FROM_REVIEW':
+                  return currentStatus === 'Under Review' ? 'Doing' : null;
+                case 'TO_DONE':
+                  return currentStatus !== 'Done (Merged)' ? 'Done (Merged)' : null;
+                default:
+                  return null;
+              }
+            }
+
+            for (const issue of issuesToUpdate) {
+              const addRes = await github.graphql(addItemMutation, {
+                projectId: project.id,
+                contentId: issue.nodeId,
+              });
+              const item = addRes.addProjectV2ItemById.item;
+              const currentStatus = item.fieldValueByName?.name || null;
+              const nextStatus = computeTargetStatus(currentStatus);
+
+              if (!nextStatus) {
+                core.info(
+                  `Issue #${issue.number}: status stays '${currentStatus}' (transition '${transition}').`
+                );
+                continue;
+              }
+
+              const targetOptionId = optionByName[nextStatus];
+              if (!targetOptionId) {
+                throw new Error(`Status option '${nextStatus}' not found on Project #${projectNumber}.`);
+              }
+
+              await github.graphql(updateStatusMutation, {
+                projectId: project.id,
+                itemId: item.id,
+                fieldId: statusField.id,
+                optionId: targetOptionId,
+              });
+              core.info(`Issue #${issue.number}: '${currentStatus || 'None'}' -> '${nextStatus}'`);
+            }
