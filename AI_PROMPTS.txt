@@ -1671,3 +1671,17 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-36 (#166, BLG-02, BLG-05, BLG-06, BLG-07 — Published Blog Post Detail + Likes & Comments)
+
+Prompt:
+Implement #166 [M2-36] Published Blog Post Detail (ISR/Static) + Likes & Comments (Client) at frontend/src/app/blog/[id]/page.tsx and frontend/src/components/blog/interactions/ with LikeButton, CommentsSection (create/edit/delete with confirmation modal), ReportContentSlot integration, and SEO metadata.
+
+How the output was used:
+Built ISR-rendered blog post detail page (/blog/[id], revalidate = 60, generateMetadata, notFound on 404/400), PostGallery lightbox, LikeButton (POST/DELETE /api/posts/:id/like with 409 conflict sync), and CommentsSection (POST /api/posts/:id/comments, PATCH /api/comments/:id, DELETE /api/comments/:id behind ConfirmDialog, and ReportContentSlot for post/comments). Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
