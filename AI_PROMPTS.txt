@@ -1671,3 +1671,16 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-23 (#153, FLT-19, FLT-21, FLT-22 — Flight Booking Checkout Flow)
+
+Prompt:
+Implement #153 [M2-23] Flight Booking Checkout Flow (/bookings/flights/new) reading ?flightId and ?cabin (plus optional return leg & passenger counts), placing an atomic 10-minute seat hold via POST /api/flight-bookings/hold, showing a live holdExpiresAt countdown timer, collecting passenger & extra baggage details via POST /api/flight-bookings, and routing to /bookings/flight/[id]/pay.
+
+How the output was used:
+Built frontend/src/lib/api/bookings.ts (flight detail and flight booking API client + formatters), HoldCountdown.tsx, PassengerFormCard.tsx, FlightCheckoutWorkspace.tsx, and the Dynamic SSR RequireAuth-protected page at frontend/src/app/bookings/flights/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================

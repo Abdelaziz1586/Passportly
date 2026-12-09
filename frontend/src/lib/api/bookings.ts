@@ -1,0 +1,244 @@
+import { apiFetch } from '@/lib/api/client';
+import {
+  BookingStatus,
+  CabinClass,
+  FlightStatus,
+  PassengerType,
+  TripType,
+} from '@/types/enums';
+
+export type PassengerGender = 'MALE' | 'FEMALE' | 'OTHER';
+
+export interface PublicAirportSummary {
+  _id?: string;
+  id?: string;
+  iataCode: string;
+  name: string;
+  city?: string | null;
+  countryCode?: string;
+  timezone: string;
+}
+
+export interface AirportLocalTime {
+  utc: string;
+  local: string;
+  timezone: string;
+  utcOffset?: string;
+}
+
+export interface AirlineBaggagePolicy {
+  carryOnIncluded?: number;
+  carryOnMaxWeightKg?: number;
+  checkedBagsIncluded?: number;
+  checkedBagMaxWeightKg?: number;
+  extraBagFee?: number;
+  currency?: string;
+}
+
+export interface AirlineCancellationTier {
+  daysBeforeDeparture: number;
+  refundPercentage: number;
+}
+
+export interface PublicAirlineSummary {
+  id: string;
+  name: string;
+  iataCode: string;
+  icaoCode?: string;
+  logoUrl?: string | null;
+  description?: string | null;
+  isActive: boolean;
+  baggagePolicy?: AirlineBaggagePolicy;
+  cancellationPolicy?: {
+    tiers: AirlineCancellationTier[] | null;
+  };
+}
+
+export interface PublicCabinSummary {
+  id: string;
+  cabinClass: CabinClass;
+  basePrice: number;
+  currency: string;
+  availableSeats: number;
+  checkedBagsIncluded: number;
+  checkedBagMaxWeightKg: number;
+}
+
+export interface PublicFlightDetails {
+  id: string;
+  flightNumber: string;
+  airline: PublicAirlineSummary;
+  departureAirport: PublicAirportSummary;
+  arrivalAirport: PublicAirportSummary;
+  departureTime: AirportLocalTime | string;
+  arrivalTime: AirportLocalTime | string;
+  durationMinutes: number;
+  stopsCount: number;
+  aircraftType?: string | null;
+  status: FlightStatus;
+  cabins: PublicCabinSummary[];
+}
+
+export interface HoldLegInput {
+  flightId: string;
+  cabinClass: CabinClass;
+}
+
+export interface HoldSeatsInput {
+  tripType: TripType;
+  legs: HoldLegInput[];
+  adults: number;
+  children?: number;
+  infants?: number;
+}
+
+export interface FlightHoldLegResponse {
+  flightId: string;
+  cabinClass: CabinClass;
+  departureTime: string;
+  arrivalTime: string;
+  unitPrice: number;
+}
+
+export interface FlightBookingPassengerCounts {
+  adults: number;
+  children: number;
+  infants: number;
+  totalSeatsRequired: number;
+}
+
+export interface FlightHoldResponse {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  tripType: TripType;
+  holdExpiresAt: string;
+  passengerCounts: FlightBookingPassengerCounts;
+  legs: FlightHoldLegResponse[];
+  baseFareTotal: number;
+  totalPrice: number;
+  currency: string;
+}
+
+export interface PassengerDetailsInput {
+  firstName: string;
+  lastName: string;
+  type: PassengerType;
+  dateOfBirth: string;
+  gender: PassengerGender;
+  passportNumber: string;
+  passportExpiry: string;
+  nationality: string;
+  extraBaggageCount?: number;
+  extraBaggageWeightKg?: number;
+}
+
+export interface CreateFlightBookingInput {
+  bookingId: string;
+  passengers: PassengerDetailsInput[];
+}
+
+export interface FlightBookingPassengerResponse {
+  id: string | null;
+  firstName: string;
+  lastName: string;
+  type: PassengerType;
+  dateOfBirth: string | null;
+  gender: string | null;
+  passportNumber: string;
+  passportExpiry: string | null;
+  nationality: string | null;
+  extraBaggageCount: number;
+  extraBaggageFee: number;
+}
+
+export interface FlightBookingResponse {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  tripType: TripType;
+  holdExpiresAt: string;
+  passengerCounts: FlightBookingPassengerCounts;
+  passengers: FlightBookingPassengerResponse[];
+  legs: FlightHoldLegResponse[];
+  baseFareTotal: number;
+  extraBaggageTotal: number;
+  taxesAndFees: number;
+  totalPrice: number;
+  currency: string;
+  policies: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export function formatMoney(amount: number | null | undefined, currency = 'USD'): string {
+  if (amount === null || amount === undefined || Number.isNaN(amount)) {
+    return '—';
+  }
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency.toUpperCase()} ${amount.toFixed(2)}`;
+  }
+}
+
+export function formatDuration(minutes?: number | null): string {
+  if (!minutes || minutes <= 0) return '—';
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hrs === 0) return `${mins}m`;
+  if (mins === 0) return `${hrs}h`;
+  return `${hrs}h ${mins}m`;
+}
+
+export function formatCabinLabel(cabin: CabinClass | string): string {
+  switch (cabin) {
+    case CabinClass.ECONOMY:
+      return 'Economy';
+    case CabinClass.PREMIUM_ECONOMY:
+      return 'Premium Economy';
+    case CabinClass.BUSINESS:
+      return 'Business';
+    case CabinClass.FIRST:
+      return 'First Class';
+    default:
+      return String(cabin);
+  }
+}
+
+export function formatAirportTimeDisplay(time: AirportLocalTime | string | null | undefined): string {
+  if (!time) return '—';
+  if (typeof time === 'string') {
+    const parsed = new Date(time);
+    if (Number.isNaN(parsed.getTime())) return time;
+    return parsed.toLocaleString('en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  }
+  return time.local || time.utc;
+}
+
+export async function getFlightDetails(flightId: string): Promise<PublicFlightDetails> {
+  return apiFetch<PublicFlightDetails>(`/flights/${encodeURIComponent(flightId)}`);
+}
+
+export async function holdFlightSeats(payload: HoldSeatsInput): Promise<FlightHoldResponse> {
+  return apiFetch<FlightHoldResponse>('/flight-bookings/hold', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function createFlightBooking(
+  payload: CreateFlightBookingInput,
+): Promise<FlightBookingResponse> {
+  return apiFetch<FlightBookingResponse>('/flight-bookings', {
+    method: 'POST',
+    body: payload,
+  });
+}
