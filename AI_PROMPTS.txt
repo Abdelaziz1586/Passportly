@@ -1671,3 +1671,17 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-35 (#165, BLG-02, BLG-08, BLG-09 — Public Blog Listing, Search & Tag Pages)
+
+Prompt:
+Implement #165 [M2-35] Public Blog Listing, Search & Tag Pages (frontend/src/app/blog/page.tsx, frontend/src/app/blog/tags/[tag]/page.tsx, frontend/src/lib/api/blog.ts) using Dynamic SSR + SEO metadata, keyword search, tag filtering, sorting, pagination, loading/error/empty states, and semantic Passportly theme tokens.
+
+How the output was used:
+Created frontend/src/types/blog.ts and frontend/src/lib/api/blog.ts typed blog API & SSR wrappers, built BlogPostCard, BlogListControls, and BlogListingView under frontend/src/components/blog/listing/, and implemented Dynamic SSR routes with SEO metadata and loading skeletons at /blog and /blog/tags/[tag]. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
