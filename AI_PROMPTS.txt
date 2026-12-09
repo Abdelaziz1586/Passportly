@@ -1624,6 +1624,19 @@ Initialized frontend/ with Next.js 15, TypeScript, and Tailwind v4; defined cent
 Date: 2026-12-09
 Student: Abdelaziz Mohamed
 Tool: Antigravity
+Related Requirement: M2-02 (#132, Public Landing / Home Page)
+
+Prompt:
+Implement #132 [M2-02] Public Landing / Home Page (/) using Next.js Dynamic SSR, SEO metadata, tabbed quick-search bar for Flights, Hotels, Itineraries, and Blog with airport/city autocomplete, and live discovery preview cards strictly using Passportly's centralized theme tokens.
+
+How the output was used:
+Built HeroSearchCard.tsx (with useAirportSearch and useCitySearch autocomplete), PlatformHighlights.tsx, DiscoveryPreviewSection.tsx, and SSR home page (src/app/page.tsx) using serverApiFetch with graceful fallback states and semantic theme classes. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
 Related Requirement: M2-03 (#133, Auth Pages: Register, Login, Logout & Session Handling)
 
 Prompt:
