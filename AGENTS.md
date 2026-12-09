@@ -34,7 +34,7 @@ Every AI coding agent (Claude Code, Codex, Antigravity, Cursor, Copilot, etc.) w
 │           ├── reports/              # Content reporting (POST /api/reports)
 │           ├── audit-logs/           # @Global() AuditLogsService + AuditLog schema
 │           └── uploads/              # @Global() UploadsService (image MIME/size validation & disk storage)
-├── frontend/                         # Milestone 2 (Next.js App Router + TypeScript) — do NOT build unless asked
+├── frontend/                         # Milestone 2 (Next.js App Router + TypeScript + Tailwind v4, port 3001)
 ├── docs/
 │   ├── requirements/                 # Official requirements & traceability docs (tasks tracked on GitHub Projects)
 │   └── api/
@@ -129,13 +129,13 @@ All enums live in `backend/src/common/enums/index.ts`. Always import from there 
 ## 4. Team Ownership & Minimal-Conflict Boundaries
 
 Before editing a controller or service outside your assigned GitHub Projects task/issue, verify module ownership across the 7-developer team:
-- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
-- **Youssef Sherif** (`admin`, `reports`, `notifications`)
-- **Mohamed Fady** (`airlines.controller.ts`, `flights.controller.ts`)
-- **Mohamed Ahmed** (`hotels.controller.ts`, review routes in `hotel-bookings.controller.ts`)
-- **Abdelrahman Ahmed** (`flight-bookings.controller.ts`, booking routes in `hotel-bookings.controller.ts`, `payments.controller.ts`)
-- **Ahmed Amer** (`itineraries.controller.ts`)
-- **Abdullah Emam** (`blog.controller.ts`)
+- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`; Frontend: core shell, `/`, `/login`, `/register`, `/profile`)
+- **Youssef Sherif** (`admin`, `reports`, `notifications`; Frontend: `/notifications`, report modal, `/admin/*`)
+- **Mohamed Fady** (Backend: `airlines.controller.ts`, `flights.controller.ts`; Frontend Milestone 2: `/bookings/*`, Stripe payments)
+- **Mohamed Ahmed** (`hotels.controller.ts`, review routes in `hotel-bookings.controller.ts`; Frontend: `/hotels/*`, `/moderator/hotel/*`)
+- **Abdelrahman Ahmed** (Backend: `flight-bookings.controller.ts`, booking routes in `hotel-bookings.controller.ts`, `payments.controller.ts`; Frontend Milestone 2: `/flights/*`, `/moderator/airline/*`)
+- **Ahmed Amer** (`itineraries.controller.ts`; Frontend: `/itineraries/*`)
+- **Abdullah Emam** (`blog.controller.ts`; Frontend: `/blog/*`)
 
 If you need cross-module service methods (e.g., `PaymentsService` confirming a `FlightBooking` or `ItinerariesService` reusing hotel/flight search), import the exported module cleanly rather than injecting foreign Mongoose models directly where a clean service helper belongs, and avoid circular module dependencies (`forwardRef` only as a last resort).
 
@@ -145,13 +145,33 @@ If you need cross-module service methods (e.g., `PaymentsService` confirming a `
 
 - `backend/tsconfig.json` uses `"module": "nodenext"` and `"strictNullChecks": true`.
 - ESLint enforces `@typescript-eslint` type-checked rules (`no-unsafe-assignment`, `no-unsafe-member-access`, etc.). Avoid `any`; type Express requests, Mongoose lean objects, and error catches explicitly.
-- **Before finishing any ticket or opening a PR**, run from `backend/`:
+- **Before finishing any backend ticket or opening a PR**, run from `backend/`:
   ```bash
   npm run lint
   npm run build
   npm test
   ```
-- Verify your endpoints in Swagger UI at `http://localhost:3000/api/docs` (`npm run start:dev`).
+- **Before finishing any frontend ticket or opening a PR**, run from `frontend/`:
+  ```bash
+  npm run lint
+  npm run typecheck
+  npm run build
+  ```
+- Verify your endpoints in Swagger UI at `http://localhost:3000/api/docs` (`npm run start:dev`), and frontend at `http://localhost:3001` (`npm run dev`).
+
+---
+
+## 5.1 Frontend Theme, Color Scheme & Consistency Rules (Milestone 2)
+
+Every developer and AI agent working in `frontend/` **must** follow the exact same design system so the entire platform stays visually consistent and can be re-themed from one file:
+- **Single Source of Truth (`frontend/src/app/globals.css` + `frontend/src/config/theme.ts`):**
+  - **Brand Primary (Ocean Teal):** `--color-primary` (`#0F766E`), `--color-primary-hover` (`#115E59`), `--color-primary-soft` (`#F0FDFA`)
+  - **Brand Accent (Sunset Coral):** `--color-accent` (`#EA580C`), `--color-accent-hover` (`#C2410C`), `--color-accent-soft` (`#FFF7ED`)
+  - **Surfaces & Text:** `--color-bg` (`#F8FAFC`), `--color-surface` (`#FFFFFF`), `--color-surface-muted` (`#F1F5F9`), `--color-border` (`#E2E8F0`), `--color-text` (`#0F172A`), `--color-text-muted` (`#475569`), `--color-text-subtle` (`#64748B`)
+  - **Semantic Statuses:** `--color-success*`, `--color-warning*`, `--color-danger*`, `--color-info*`
+- **NEVER hardcode hex colors or raw Tailwind palette classes** (e.g., `bg-teal-700`, `bg-blue-600`, `text-gray-500`) inside components or pages. **ALWAYS** use semantic classes (`bg-primary`, `hover:bg-primary-hover`, `bg-accent`, `bg-bg`, `bg-surface`, `bg-surface-muted`, `border-border`, `text-text`, `text-text-muted`, `bg-danger-soft`, `text-danger`, etc.).
+- **Reuse Shared Primitives:** Import UI primitives (`Button`, `Input`, `Select`, `Textarea`, `Card`, `Badge`, `Alert`, `ErrorBanner`, `Modal`, `ConfirmDialog`, `Pagination`, `PageLoading`, `EmptyState`, `useToast`) from `@/components/ui`, status badge mappers from `@/config/theme`, and `apiFetch` / `serverApiFetch` from `@/lib/api/client` and `@/lib/api/server` (`credentials: 'include'`, never `localStorage`/`sessionStorage` for tokens).
+- **Rendering Strategy & UX States:** Follow PDF Section 9 rendering strategies (ISR/Static for published blog posts, author pages, and public itinerary details; Dynamic SSR for search/bookings/itinerary editor/dashboards; Client Components for interactive controls). Always include loading, error, empty states, and `<ConfirmDialog />` before destructive actions.
 
 ---
 

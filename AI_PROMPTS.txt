@@ -1606,3 +1606,16 @@ Implement SCRUM-132 [BLG-13] PATCH /api/posts/:id/itinerary - Attach public itin
 How the output was used:
 Added AttachItineraryDto supporting ObjectId or null detach, imported ItinerariesModule in BlogModule, implemented BlogService.attachItinerary verifying post authorship and public non-hidden itinerary access, wired BlogController.attachItinerary with Swagger/role decorators, and added unit tests in blog.controller.spec.ts and blog.service.spec.ts. Verified with npm run lint, npm run build, and npm test.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-01 (#131, Milestone 2 Phase 0 Scaffold & Theme System)
+
+Prompt:
+Scaffold the Milestone 2 Next.js App Router + TypeScript + Tailwind CSS v4 frontend foundation with a centralized theme token system, typed API client supporting httpOnly cookies and SSR forwarding, shared UI components, AuthProvider, Navbar/Footer shell, reference-data hooks, and extension slots for notifications and reporting, plus update AGENTS.md, CLAUDE.md, GEMINI.md, and .claude/rules/ to enforce the shared color scheme.
+
+How the output was used:
+Initialized frontend/ with Next.js 15, TypeScript, and Tailwind v4; defined centralized CSS design tokens (Ocean Teal & Sunset Coral) in src/app/globals.css and src/config/theme.ts; built typed API clients (client.ts, server.ts, auth.ts, users.ts, reference.ts), enums/DTO types, reusable UI primitives under src/components/ui/, AuthProvider, RequireAuth, Navbar/Footer/AuthCardShell, and extension slots; documented the mandatory theme rules across AGENTS.md, CLAUDE.md, GEMINI.md, and .claude/rules/frontend-theme-and-design.md. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
