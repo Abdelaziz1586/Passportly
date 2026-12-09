@@ -1,7 +1,7 @@
 # CLAUDE.md — Project Instructions for Claude Code & AI Assistants
 
 You are working on **Passportly** (Travel Planning and Booking Platform — GIU Software Project I, Winter 2026).
-Read this entire file before editing any code. It defines the exact architecture, security invariants, schemas, and verification steps so changes integrate cleanly without breaking teammates' work.
+This is **Claude Code's primary project instruction file** (working alongside modular rules under `.claude/rules/`). Read this entire file before editing any code. It defines the exact architecture, security invariants, schemas, and verification steps so changes integrate cleanly without breaking teammates' work.
 
 ---
 
@@ -110,16 +110,16 @@ All Mongoose schemas are already implemented and registered. **Reuse them — do
 - Embedded media subdocument: `backend/src/common/schemas/media-item.schema.ts` + `UploadsService.saveImage()`
 - Module schemas live under `backend/src/modules/<module>/schemas/`
 
-### 7-Person Task Ownership (see `docs/requirements/endpoint-assignments.md`)
-- `SCRUM-7` – `SCRUM-21`: **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
-- `SCRUM-22` – `SCRUM-37`: **Youssef Sherif** (`admin`, `reports`, `notifications`)
-- `SCRUM-38` – `SCRUM-51`: **Mohamed Fady** (`airlines`, `flights`)
-- `SCRUM-52` – `SCRUM-69`: **Mohamed Ahmed** (`hotels`, `reviews`)
-- `SCRUM-70` – `SCRUM-88`: **Abdelrahman Ahmed** (`flight-bookings`, `hotel-bookings`, `payments`)
-- `SCRUM-89` – `SCRUM-116`: **Ahmed Amer** (`itineraries`)
-- `SCRUM-117` – `SCRUM-132`: **Abdullah Emam** (`blog`)
+### 7-Person Module Ownership (tasks tracked on GitHub Projects)
+- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
+- **Youssef Sherif** (`admin`, `reports`, `notifications`)
+- **Mohamed Fady** (`airlines`, `flights`)
+- **Mohamed Ahmed** (`hotels`, `reviews`)
+- **Abdelrahman Ahmed** (`flight-bookings`, `hotel-bookings`, `payments`)
+- **Ahmed Amer** (`itineraries`)
+- **Abdullah Emam** (`blog`)
 
-Only edit files owned by the current ticket/module unless a small shared export in another module's service is needed (and keep module imports clean with no circular dependencies).
+Only edit files owned by the current GitHub Projects task/module unless a small shared export in another module's service is needed (and keep module imports clean with no circular dependencies).
 
 ---
 
@@ -131,8 +131,12 @@ Only edit files owned by the current ticket/module unless a small shared export 
    ```bash
    npm run lint && npm run build && npm test
    ```
-4. **Git & Jira Workflow:**
+4. **Git & GitHub Projects Workflow:**
+   - All tasks live on **GitHub Projects** (replacing Jira — do not use legacy `SCRUM-*` IDs).
    - Never commit `.env` or secrets.
-   - Never work on `main`. Branch from `develop`: `git checkout -b feature/SCRUM-<N>-<REQ-ID>-<description>`.
-   - Include `SCRUM-<N>` in the branch name and PR title so Jira automation transitions the ticket (`To Do` → `In Progress` → `In Review` → `Done`).
+   - Never work on `main` (or commit features directly to `develop`). Always branch fresh from updated `develop`: `git checkout -b feature/<task-id>-<short-description>`.
+   - **One Task = One Independent Branch:** Every task on GitHub Projects must be implemented independently on **1 singular branch**.
+   - **Only Allowed Exception:** Tasks may be combined into 1 branch **only** if they are closely related and directly depend on each other.
+   - **PR Cardinality (Do Not Overload Features):** Open **1 PR per combined closely-related feature group** or **N PRs for N independent features** into `develop` — never overload or stack unrelated features on top of each other.
+   - Link GitHub Issue/Task IDs in commits (e.g., `feat(flights): implement search (#44)`) and PRs (`Closes #<id>`), and remove feature branches after merge so only `main` and `develop` remain.
 5. **AI Prompt Log:** Append material prompts used to `AI_PROMPTS.txt` following the Section 11.1 template.
