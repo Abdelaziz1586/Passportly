@@ -1710,3 +1710,16 @@ Implement #155 [M2-25] Policy Acceptance & Stripe Test-Mode Payment Flow (/booki
 How the output was used:
 Installed @stripe/stripe-js and @stripe/react-stripe-js, created frontend/src/lib/api/payments.ts, PolicySnapshotViewer.tsx, StripeCheckoutForm.tsx, BookingPaymentWorkspace.tsx (explicit policy acceptance gate, live hold countdown, Stripe PaymentElement confirmation, webhook status polling, retry handling), and the Dynamic SSR RequireAuth route at frontend/src/app/bookings/[type]/[id]/pay/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-26 (#156, FLT-23, FLT-25, FLT-26, PAY-03 — My Flight Bookings, Printable E-Ticket, Cancellation & Refund Status)
+
+Prompt:
+Implement #156 [M2-26] My Flight Bookings (/bookings/flights) and Flight Booking Detail (/bookings/flights/[id]) integrating GET /api/flight-bookings, GET /api/flight-bookings/:id, GET /api/flight-bookings/:id/e-ticket (JSON + PDF + print), GET /api/flight-bookings/:id/cancellation-preview, POST /api/flight-bookings/:id/cancel with confirmation modal, and GET /api/refunds/:id.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with flight booking list/detail/e-ticket/cancellation helpers, built MyFlightBookingsList.tsx, FlightETicketCard.tsx (airport-timezone local times, printable layout, PDF download), FlightBookingDetailWorkspace.tsx (policy snapshot cancellation preview + confirmation modal, live refund status refresh, links to seat selection and flight change), and Dynamic SSR pages under frontend/src/app/bookings/flights/. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
