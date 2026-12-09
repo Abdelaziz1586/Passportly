@@ -8,15 +8,23 @@ This is **Claude Code's primary project instruction file** (working alongside mo
 ## 1. Tech Stack & Commands
 
 - **Backend (`backend/`):** NestJS 11 (`@nestjs/common ^11`), Mongoose 9 (`@nestjs/mongoose`), MongoDB Atlas (`passportly` DB), Swagger (`@nestjs/swagger`), `class-validator`, `class-transformer`, `passport-jwt`, `bcryptjs`, `cookie-parser`, `@nestjs/schedule`, `stripe` (test mode), `@nestjs/axios` (FXRatesAPI).
-- **Frontend (`frontend/`):** Reserved for Milestone 2 (Next.js App Router + TypeScript). Do **not** scaffold or modify `frontend/` during Milestone 1 unless explicitly requested.
+- **Frontend (`frontend/`):** Milestone 2 — Next.js 15 (App Router + TypeScript + Tailwind CSS v4) running on port `3001`, styled with centralized CSS-variable design tokens (`frontend/src/app/globals.css`) and shared components (`frontend/src/components/ui/`).
 
-### Essential Commands (run inside `backend/`)
+### Essential Commands
+Inside `backend/`:
 ```bash
 npm run start:dev   # Start NestJS API + Swagger UI at http://localhost:3000/api/docs
 npm run seed        # Seed default ADMIN user + reference CSVs from backend/data/reference/
 npm run lint        # ESLint with --fix (strict @typescript-eslint type-checked rules)
 npm run build       # TypeScript / NestJS build check
 npm test            # Jest unit tests
+```
+Inside `frontend/`:
+```bash
+npm run dev         # Start Next.js frontend at http://localhost:3001
+npm run lint        # ESLint check
+npm run typecheck   # TypeScript check (tsc --noEmit)
+npm run build       # Next.js production build check
 ```
 
 ---
@@ -111,13 +119,20 @@ All Mongoose schemas are already implemented and registered. **Reuse them — do
 - Module schemas live under `backend/src/modules/<module>/schemas/`
 
 ### 7-Person Module Ownership (tasks tracked on GitHub Projects)
-- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
-- **Youssef Sherif** (`admin`, `reports`, `notifications`)
-- **Mohamed Fady** (`airlines`, `flights`)
-- **Mohamed Ahmed** (`hotels`, `reviews`)
-- **Abdelrahman Ahmed** (`flight-bookings`, `hotel-bookings`, `payments`)
-- **Ahmed Amer** (`itineraries`)
-- **Abdullah Emam** (`blog`)
+- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`; Frontend: core shell, `/`, `/login`, `/register`, `/profile`)
+- **Youssef Sherif** (`admin`, `reports`, `notifications`; Frontend: `/notifications`, report modal, `/admin/*`)
+- **Mohamed Fady** (Backend: `airlines`, `flights`; Frontend Milestone 2: `/bookings/*`, Stripe payments)
+- **Mohamed Ahmed** (`hotels`, `reviews`; Frontend: `/hotels/*`, `/moderator/hotel/*`)
+- **Abdelrahman Ahmed** (Backend: `flight-bookings`, `hotel-bookings`, `payments`; Frontend Milestone 2: `/flights/*`, `/moderator/airline/*`)
+- **Ahmed Amer** (`itineraries`; Frontend: `/itineraries/*`)
+- **Abdullah Emam** (`blog`; Frontend: `/blog/*`)
+
+---
+
+## 4.1 Frontend Theme & Consistency (Same Color Scheme Across All Pages)
+- **Single Source of Truth:** All colors, fonts, radii, and shadows live in `frontend/src/app/globals.css` (`Ocean Teal` primary `#0F766E`, `Sunset Coral` accent `#EA580C`, slate surfaces/text `#F8FAFC`/`#FFFFFF`/`#0F172A`, semantic status colors) and `frontend/src/config/theme.ts`.
+- **Never hardcode hex values or raw Tailwind color names** (like `bg-blue-600`, `text-gray-500`) in components. Always use semantic tokens (`bg-primary`, `bg-accent`, `bg-surface`, `bg-bg`, `text-text`, `text-text-muted`, `border-border`, `bg-danger-soft`, etc.) and reuse `@/components/ui` primitives so global theme changes propagate everywhere from one edit.
+- Use `apiFetch` / `serverApiFetch` (`credentials: 'include'`) and never store auth tokens in `localStorage`/`sessionStorage`.
 
 Only edit files owned by the current GitHub Projects task/module unless a small shared export in another module's service is needed (and keep module imports clean with no circular dependencies).
 
