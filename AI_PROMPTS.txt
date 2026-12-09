@@ -1736,3 +1736,16 @@ Implement #157 [M2-27] My Hotel Bookings (/bookings/hotels) and Hotel Reservatio
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with hotel booking list/detail/cancellation helpers, built MyHotelBookingsList.tsx (Upcoming/Past/Cancelled tabs, filters, pagination, completed-stay review links), HotelBookingDetailWorkspace.tsx (rooms & guest details, stored policy snapshot, cancellation refund preview + confirmation modal, live refund refresh, review CTA), and Dynamic SSR pages under frontend/src/app/bookings/hotels/. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-28 (#158, FLT-27 Optional, FLT-28 Optional — Flight Seat Map Selection & Change Flight Preview/Confirm UI)
+
+Prompt:
+Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]/seat) and Change Flight Preview/Confirm UI (/bookings/flights/[id]/change) integrating GET /api/flight-bookings/:id/seat-map, PATCH /api/flight-bookings/:id/seat, POST /api/flight-bookings/:id/change-flight-preview, and PATCH /api/flight-bookings/:id/change-flight.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
