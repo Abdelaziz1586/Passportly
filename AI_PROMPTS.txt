@@ -1671,3 +1671,17 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-40 (#170, BLG-13 Optional — Attach Itinerary to Blog Post)
+
+Prompt:
+Implement #170 [M2-40] [Bonus] Attach Itinerary to Blog Post inside Editor & Post Detail under frontend/src/components/blog/itinerary-attach/ linking attached public itineraries directly to /itineraries/public/[id] via PATCH /api/posts/:id/itinerary.
+
+How the output was used:
+Built AttachedItineraryCard (fetches GET /api/itineraries/public/:id, renders preview with loading/error states and links directly to /itineraries/public/[id]) and ItineraryAttachmentPanel (browses user and community public itineraries, attaches/detaches via PATCH /api/posts/:id/itinerary with ConfirmDialog on detach) under frontend/src/components/blog/itinerary-attach/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
