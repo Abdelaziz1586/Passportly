@@ -1619,3 +1619,16 @@ Scaffold the Milestone 2 Next.js App Router + TypeScript + Tailwind CSS v4 front
 How the output was used:
 Initialized frontend/ with Next.js 15, TypeScript, and Tailwind v4; defined centralized CSS design tokens (Ocean Teal & Sunset Coral) in src/app/globals.css and src/config/theme.ts; built typed API clients (client.ts, server.ts, auth.ts, users.ts, reference.ts), enums/DTO types, reusable UI primitives under src/components/ui/, AuthProvider, RequireAuth, Navbar/Footer/AuthCardShell, and extension slots; documented the mandatory theme rules across AGENTS.md, CLAUDE.md, GEMINI.md, and .claude/rules/frontend-theme-and-design.md. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-05 (#135, Bonus: Email Verification, Forgot Password & Reset Password)
+
+Prompt:
+Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-password pages integrating GET /api/auth/verify-email, POST /api/auth/forgot-password, and POST /api/auth/reset-password with Suspense-wrapped search params and Passportly's shared AuthCardShell and theme tokens.
+
+How the output was used:
+Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
+================================================
