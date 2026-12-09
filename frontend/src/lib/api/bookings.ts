@@ -242,3 +242,130 @@ export async function createFlightBooking(
     body: payload,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Hotel Details & Hotel Multi-Room Checkout (HTL-16, HTL-18)
+// ---------------------------------------------------------------------------
+
+export interface PublicHotelRoomSummary {
+  _id?: string;
+  id?: string;
+  name: string;
+  roomType?: string;
+  numberOfBeds?: number;
+  bedConfiguration?: string;
+  maxOccupancy: number;
+  maxAdults?: number;
+  maxChildren?: number;
+  basePricePerNight: number;
+  currency: string;
+  amenities?: string[];
+  totalUnits?: number;
+}
+
+export interface AvailableHotelRoomQuote {
+  roomId?: string;
+  _id?: string;
+  id?: string;
+  name?: string;
+  maxOccupancy?: number;
+  totalPrice?: number;
+  averagePricePerNight?: number;
+  availableUnits?: number;
+  currency?: string;
+}
+
+export interface PublicHotelDetails {
+  _id?: string;
+  id?: string;
+  name: string;
+  description?: string;
+  starRating?: number;
+  address?: string;
+  cityName?: string;
+  countryCode?: string;
+  currency?: string;
+  checkInTime?: string;
+  checkOutTime?: string;
+  policies?: Record<string, unknown>;
+  rooms?: {
+    data: PublicHotelRoomSummary[];
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  availableRooms?: AvailableHotelRoomQuote[];
+}
+
+export interface HotelRoomSelectionInput {
+  roomId: string;
+  adults: number;
+  childrenAges?: number[];
+}
+
+export interface CreateHotelBookingInput {
+  hotelId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  rooms: HotelRoomSelectionInput[];
+  primaryGuestName: string;
+  primaryGuestEmail: string;
+  primaryGuestPhone?: string;
+  specialRequests?: string;
+}
+
+export interface HotelReservedRoomResponse {
+  roomId: string;
+  roomName: string;
+  adults: number;
+  childrenAges: number[];
+  guestCount: number;
+  nights: number;
+  averagePricePerNight: number;
+  subtotal: number;
+}
+
+export interface HotelBookingResponse {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  hotelId: string;
+  hotelName: string;
+  checkInDate: string;
+  checkOutDate: string;
+  nights: number;
+  holdExpiresAt: string | null;
+  rooms: HotelReservedRoomResponse[];
+  guestCount: number;
+  primaryGuestName: string;
+  primaryGuestEmail: string;
+  primaryGuestPhone: string | null;
+  specialRequests: string | null;
+  totalPrice: number;
+  currency: string;
+  policies: Record<string, unknown>;
+  createdAt: string;
+}
+
+export async function getHotelDetailsForCheckout(
+  hotelId: string,
+  checkInDate?: string,
+  checkOutDate?: string,
+): Promise<PublicHotelDetails> {
+  return apiFetch<PublicHotelDetails>(`/hotels/${encodeURIComponent(hotelId)}`, {
+    query: {
+      ...(checkInDate && checkOutDate ? { checkInDate, checkOutDate } : {}),
+      limit: 50,
+    },
+  });
+}
+
+export async function createHotelBooking(
+  payload: CreateHotelBookingInput,
+): Promise<HotelBookingResponse> {
+  return apiFetch<HotelBookingResponse>('/hotel-bookings', {
+    method: 'POST',
+    body: payload,
+  });
+}
