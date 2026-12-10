@@ -1968,3 +1968,16 @@ Implement #156 [M2-26] My Flight Bookings (/bookings/flights) and Flight Booking
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with flight booking list/detail/e-ticket/cancellation helpers, built MyFlightBookingsList.tsx, FlightETicketCard.tsx (airport-timezone local times, printable layout, PDF download), FlightBookingDetailWorkspace.tsx (policy snapshot cancellation preview + confirmation modal, live refund status refresh, links to seat selection and flight change), and Dynamic SSR pages under frontend/src/app/bookings/flights/. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-27 (#157, HTL-20, HTL-21, PAY-03 — My Hotel Bookings, Cancellation Preview, Refund Status & Review Link)
+
+Prompt:
+Implement #157 [M2-27] My Hotel Bookings (/bookings/hotels) and Hotel Reservation Detail (/bookings/hotels/[id]) integrating GET /api/hotel-bookings, GET /api/hotel-bookings/:id, GET /api/hotel-bookings/:id/cancellation-preview, POST /api/hotel-bookings/:id/cancel with confirmation modal, GET /api/refunds/:id, and completed-stay review links to /hotels/[hotelId]/review?bookingId=[bookingId].
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with hotel booking list/detail/cancellation helpers, built MyHotelBookingsList.tsx (Upcoming/Past/Cancelled tabs, filters, pagination, completed-stay review links), HotelBookingDetailWorkspace.tsx (rooms & guest details, stored policy snapshot, cancellation refund preview + confirmation modal, live refund refresh, review CTA), and Dynamic SSR pages under frontend/src/app/bookings/hotels/. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================

@@ -602,3 +602,133 @@ export async function cancelFlightBooking(
     body: payload,
   });
 }
+
+// ---------------------------------------------------------------------------
+// My Hotel Bookings, Cancellation Preview & Refunds (HTL-20, HTL-21, PAY-03)
+// ---------------------------------------------------------------------------
+
+export type HotelBookingGroup = 'upcoming' | 'past' | 'cancelled';
+
+export interface HotelListRoomItem {
+  roomId: string;
+  roomName: string;
+  guestCount: number;
+  subtotal: number;
+}
+
+export interface HotelBookingListItem {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  group: HotelBookingGroup;
+  hotelId: string;
+  hotelName: string | null;
+  checkInDate: string;
+  checkOutDate: string;
+  nights: number;
+  rooms: HotelListRoomItem[];
+  guestCount: number;
+  totalPrice: number;
+  currency: string;
+  holdExpiresAt: string | null;
+  createdAt: string;
+}
+
+export interface HotelBookingListResponse {
+  data: HotelBookingListItem[];
+  meta: FlightBookingListMeta;
+}
+
+export interface HotelDetailsRoomItem {
+  roomId: string;
+  roomName: string;
+  adults: number;
+  childrenAges: number[];
+  guestCount: number;
+  nights: number;
+  averagePricePerNight: number | null;
+  subtotal: number | null;
+}
+
+export interface HotelBookingDetails {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  group: HotelBookingGroup;
+  hotelId: string;
+  hotelName: string | null;
+  checkInDate: string;
+  checkOutDate: string;
+  nights: number;
+  holdExpiresAt: string | null;
+  rooms: HotelDetailsRoomItem[];
+  guestCount: number;
+  primaryGuestName: string;
+  primaryGuestEmail: string | null;
+  primaryGuestPhone: string | null;
+  specialRequests: string | null;
+  totalPrice: number | null;
+  currency: string;
+  policies: Record<string, unknown> | null;
+  policyAcceptedAt: string | null;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  refundAmount: number | null;
+  payment: BookingPaymentSummary | null;
+  refund: BookingRefundSummary | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HotelCancellationPreview {
+  bookingId: string;
+  bookingReference: string;
+  status: BookingStatus;
+  checkInDate: string;
+  daysRemaining: number;
+  totalPrice: number;
+  currency: string;
+  tierApplied: {
+    daysBeforeCheckIn: number;
+    refundPercentage: number;
+  } | null;
+  refundPercentage: number;
+  refundAmount: number;
+  policyCalculationNotes: string;
+}
+
+export async function listHotelBookings(params?: {
+  page?: number;
+  limit?: number;
+  group?: HotelBookingGroup;
+  status?: string;
+  sortBy?: 'createdAt' | 'checkInDate' | 'totalPrice';
+  sortOrder?: 'asc' | 'desc';
+}): Promise<HotelBookingListResponse> {
+  return apiFetch<HotelBookingListResponse>('/hotel-bookings', {
+    query: params,
+  });
+}
+
+export async function getHotelBookingDetails(bookingId: string): Promise<HotelBookingDetails> {
+  return apiFetch<HotelBookingDetails>(`/hotel-bookings/${encodeURIComponent(bookingId)}`);
+}
+
+export async function getHotelCancellationPreview(
+  bookingId: string,
+): Promise<HotelCancellationPreview> {
+  return apiFetch<HotelCancellationPreview>(
+    `/hotel-bookings/${encodeURIComponent(bookingId)}/cancellation-preview`,
+  );
+}
+
+export async function cancelHotelBooking(
+  bookingId: string,
+  payload: { confirm: true; reason?: string; expectedRefundAmount?: number },
+): Promise<CancellationResult> {
+  return apiFetch<CancellationResult>(`/hotel-bookings/${encodeURIComponent(bookingId)}/cancel`, {
+    method: 'POST',
+    body: payload,
+  });
+}
