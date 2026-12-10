@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { ClipboardList } from "lucide-react";
 import {
   Badge,
@@ -45,6 +45,8 @@ export function ReservationManagementTable({
   data: HotelReservationPage | null;
   error: string | null;
 }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const router = useRouter();
   const [form, setForm] = useState(filters);
   const [validation, setValidation] = useState<string | null>(null);
@@ -94,77 +96,79 @@ export function ReservationManagementTable({
         </p>
       </header>
       <Card>
-        <form onSubmit={submit} className="space-y-4">
-          <fieldset
-            disabled={pending}
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Select
-              label="Booking status"
-              value={form.status}
-              onChange={(event) => update("status", event.target.value)}
-              options={[
-                { value: "", label: "All booking statuses" },
-                ...Object.values(BookingStatus).map((value) => ({
+        <form onSubmit={submit}>
+          <fieldset disabled={!ready} className="min-w-0 w-full space-y-4">
+            <fieldset
+              disabled={pending}
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <Select
+                label="Booking status"
+                value={form.status}
+                onChange={(event) => update("status", event.target.value)}
+                options={[
+                  { value: "", label: "All booking statuses" },
+                  ...Object.values(BookingStatus).map((value) => ({
+                    value,
+                    label: label(value),
+                  })),
+                ]}
+              />
+              <Input
+                label="Stay overlaps from"
+                type="date"
+                value={form.startDate}
+                onChange={(event) => update("startDate", event.target.value)}
+              />
+              <Input
+                label="Stay overlaps until (exclusive)"
+                type="date"
+                value={form.endDate}
+                onChange={(event) => update("endDate", event.target.value)}
+              />
+              <Select
+                label="Rows per page"
+                value={form.limit}
+                onChange={(event) => update("limit", event.target.value)}
+                options={["10", "25", "50"].map((value) => ({
                   value,
-                  label: label(value),
-                })),
-              ]}
-            />
-            <Input
-              label="Stay overlaps from"
-              type="date"
-              value={form.startDate}
-              onChange={(event) => update("startDate", event.target.value)}
-            />
-            <Input
-              label="Stay overlaps until (exclusive)"
-              type="date"
-              value={form.endDate}
-              onChange={(event) => update("endDate", event.target.value)}
-            />
-            <Select
-              label="Rows per page"
-              value={form.limit}
-              onChange={(event) => update("limit", event.target.value)}
-              options={["10", "25", "50"].map((value) => ({
-                value,
-                label: value,
-              }))}
-            />
-            <Select
-              label="Sort reservations"
-              value={form.sortBy}
-              onChange={(event) => update("sortBy", event.target.value)}
-              options={[
-                { value: "checkInDate", label: "Check-in date" },
-                { value: "checkOutDate", label: "Check-out date" },
-                { value: "createdAt", label: "Date created" },
-                { value: "status", label: "Booking status" },
-              ]}
-            />
-            <Select
-              label="Sort order"
-              value={form.sortOrder}
-              onChange={(event) => update("sortOrder", event.target.value)}
-              options={[
-                { value: "asc", label: "Ascending" },
-                { value: "desc", label: "Descending" },
-              ]}
-            />
+                  label: value,
+                }))}
+              />
+              <Select
+                label="Sort reservations"
+                value={form.sortBy}
+                onChange={(event) => update("sortBy", event.target.value)}
+                options={[
+                  { value: "checkInDate", label: "Check-in date" },
+                  { value: "checkOutDate", label: "Check-out date" },
+                  { value: "createdAt", label: "Date created" },
+                  { value: "status", label: "Booking status" },
+                ]}
+              />
+              <Select
+                label="Sort order"
+                value={form.sortOrder}
+                onChange={(event) => update("sortOrder", event.target.value)}
+                options={[
+                  { value: "asc", label: "Ascending" },
+                  { value: "desc", label: "Descending" },
+                ]}
+              />
+            </fieldset>
+            <p className="text-xs text-text-muted">
+              Stay-overlap filters use UTC dates and apply across all
+              reservations. The end date is excluded.
+            </p>
+            <div className="flex gap-3">
+              <Button type="submit" isLoading={pending}>
+                Apply filters
+              </Button>
+              <Button variant="ghost" onClick={reset} disabled={pending}>
+                Reset filters
+              </Button>
+            </div>
           </fieldset>
-          <p className="text-xs text-text-muted">
-            Stay-overlap filters use UTC dates and apply across all
-            reservations. The end date is excluded.
-          </p>
-          <div className="flex gap-3">
-            <Button type="submit" isLoading={pending}>
-              Apply filters
-            </Button>
-            <Button variant="ghost" onClick={reset} disabled={pending}>
-              Reset filters
-            </Button>
-          </div>
         </form>
       </Card>
       <ErrorBanner
