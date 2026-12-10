@@ -36,6 +36,16 @@ const empty = {
   amenities: "",
 };
 type Form = typeof empty;
+const formatMoney = (amount: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+};
 export function RoomManagementWorkspace({
   hotelId,
   data,
@@ -272,10 +282,7 @@ export function RoomManagementWorkspace({
               <div>
                 <dt className="text-xs text-text-muted">Base price / night</dt>
                 <dd className="mt-1 font-semibold text-text">
-                  {new Intl.NumberFormat("en", {
-                    style: "currency",
-                    currency: room.currency,
-                  }).format(room.basePricePerNight)}
+                  {formatMoney(room.basePricePerNight, room.currency)}
                 </dd>
               </div>
               <div>
@@ -422,7 +429,7 @@ export function RoomManagementWorkspace({
               onChange={(event) => update("totalUnits", event.target.value)}
             />
             <Input
-              label="Base price per night (USD)"
+              label={`Base price per night (${editing?.currency ?? data?.data[0]?.currency ?? "USD"})`}
               required
               type="number"
               min="0.01"

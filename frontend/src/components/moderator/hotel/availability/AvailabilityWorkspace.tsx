@@ -42,6 +42,16 @@ const dateText = (value: string) =>
     day: "numeric",
     timeZone: "UTC",
   });
+const formatMoney = (amount: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+};
 export function AvailabilityWorkspace({
   hotelId,
   start,
@@ -103,6 +113,7 @@ export function AvailabilityWorkspace({
       setStaged(null);
       setUnits("");
       setPriceMode("unchanged");
+      setPrice("");
       setBlocked("unchanged");
       setReason("");
       setMode("update");
@@ -334,10 +345,7 @@ export function AvailabilityWorkspace({
                               : night.status}
                           </Badge>
                           <span className="block font-semibold text-text">
-                            {new Intl.NumberFormat("en", {
-                              style: "currency",
-                              currency: night.currency,
-                            }).format(night.pricePerNight)}
+                            {formatMoney(night.pricePerNight, night.currency)}
                           </span>
                           <span className="block text-text-muted">
                             {night.bookedUnits} booked · {night.heldUnits} held
@@ -456,7 +464,7 @@ export function AvailabilityWorkspace({
                 />
                 {priceMode === "override" && (
                   <Input
-                    label="Price override (USD)"
+                    label={`Price override (${selectedRoom?.dates[0]?.currency ?? "USD"})`}
                     type="number"
                     required
                     min="0.01"
