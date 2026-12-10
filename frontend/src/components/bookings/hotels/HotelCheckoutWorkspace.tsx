@@ -98,14 +98,17 @@ function parseInitialRooms(rawParams: string[]): RoomDraft[] {
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed
           .filter((item) => typeof item.roomId === 'string' && item.roomId.trim())
-          .map((item, idx) => ({
-            key: `room-${idx}-${item.roomId}`,
-            roomId: item.roomId!.trim(),
-            adults: Math.max(0, Number(item.adults ?? 2) || 2),
-            childrenAgesText: Array.isArray(item.childrenAges)
-              ? item.childrenAges.join(', ')
-              : '',
-          }));
+          .map((item, idx) => {
+            const parsedAdults = item.adults === undefined ? 2 : Number(item.adults);
+            return {
+              key: `room-${idx}-${item.roomId}`,
+              roomId: item.roomId!.trim(),
+              adults: Number.isFinite(parsedAdults) ? Math.max(0, Math.floor(parsedAdults)) : 2,
+              childrenAgesText: Array.isArray(item.childrenAges)
+                ? item.childrenAges.join(', ')
+                : '',
+            };
+          });
       }
     } catch {
       // Fallback to comma-separated IDs below
