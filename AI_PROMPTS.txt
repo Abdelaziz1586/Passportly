@@ -1755,3 +1755,17 @@ Implement #170 [M2-40] [Bonus] Attach Itinerary to Blog Post inside Editor & Pos
 How the output was used:
 Built AttachedItineraryCard (fetches GET /api/itineraries/public/:id, renders preview with loading/error states and links directly to /itineraries/public/[id]) and ItineraryAttachmentPanel (browses user and community public itineraries, attaches/detaches via PATCH /api/posts/:id/itinerary with ConfirmDialog on detach) under frontend/src/components/blog/itinerary-attach/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-06 (#136, GEN-11 — In-App Notifications Center & Navbar Bell Dropdown)
+
+Prompt:
+Implement #136 [M2-06] In-App Notifications Center & Navbar Bell Dropdown under frontend/src/app/notifications/, frontend/src/components/notifications/, frontend/src/lib/api/notifications.ts, and frontend/src/components/slots/NotificationBellSlot.tsx using GET /api/notifications, PATCH /api/notifications/:id/read, and PATCH /api/notifications/read-all with Dynamic SSR, semantic theme tokens, and target routing.
+
+How the output was used:
+Created types/notifications.ts, lib/api/notifications.ts, lib/api/notifications-server.ts, notification-utils.ts (target route resolver for bookings, flights, providers, reports, blog, itineraries, and profile), NotificationBell dropdown mounted via NotificationBellSlot, NotificationsCenter (unread/all tabs, type/sort filters, mark read & mark all read, pagination, loading/error/empty states), and Dynamic SSR RequireAuth-protected /notifications page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
