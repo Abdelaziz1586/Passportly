@@ -116,6 +116,7 @@ export function BlogListControls({
               <Input
                 label="Search Stories"
                 placeholder="Search title, destination, or keywords..."
+                maxLength={100}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
               />
@@ -125,6 +126,7 @@ export function BlogListControls({
               <Input
                 label="Filter by Tag"
                 placeholder="e.g. egypt, travel-tips"
+                maxLength={50}
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
               />

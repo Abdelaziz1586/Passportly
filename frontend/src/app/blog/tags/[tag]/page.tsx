@@ -87,7 +87,7 @@ export default async function BlogTagPage({
     <BlogListingView
       title={`Stories tagged #${tagSummary.name}`}
       subtitle={`Browse published traveler guides categorized under #${tagSummary.slug}.`}
-      basePath={`/blog/tags/${encodeURIComponent(tag)}`}
+      basePath={`/blog/tags/${encodeURIComponent(tagSummary.slug || decodedTag)}`}
       posts={posts}
       total={total}
       page={page}
