@@ -664,6 +664,19 @@ Admin-only creation with seeded city/country matching, derived location metadata
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-17 (#147), HTL-11, HTL-12
+
+Prompt:
+Implement public hotel search with dynamic SSR, destination/date/party validation, filters, sorting, pagination, and preserved hotel-details query parameters.
+
+How the output was used:
+Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
