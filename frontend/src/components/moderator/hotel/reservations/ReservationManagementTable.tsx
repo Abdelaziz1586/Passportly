@@ -34,8 +34,15 @@ const date = (value: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
-const money = (value: number, currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).format(value);
+const money = (value: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).format(
+      value,
+    );
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+};
 export function ReservationManagementTable({
   filters,
   data,
