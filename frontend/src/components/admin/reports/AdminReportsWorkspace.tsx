@@ -413,17 +413,25 @@ export function AdminReportsWorkspace({ initialData }: AdminReportsWorkspaceProp
         report={resolveTarget?.report ?? null}
         initialAction={resolveTarget?.action}
         onClose={() => setResolveTarget(null)}
-        onResolved={() =>
-          void loadReports(statusTab, targetTypeFilter, page, sortBy, sortOrder)
-        }
+        onResolved={() => {
+          const nextPage =
+            statusTab === ReportStatus.PENDING && data.data.length === 1 && page > 1
+              ? page - 1
+              : page;
+          void loadReports(statusTab, targetTypeFilter, nextPage, sortBy, sortOrder);
+        }}
       />
 
       <DirectDeleteContentModal
         open={directDeleteOpen}
         onClose={() => setDirectDeleteOpen(false)}
-        onDeleted={() =>
-          void loadReports(statusTab, targetTypeFilter, page, sortBy, sortOrder)
-        }
+        onDeleted={() => {
+          const nextPage =
+            statusTab === ReportStatus.PENDING && data.data.length === 1 && page > 1
+              ? page - 1
+              : page;
+          void loadReports(statusTab, targetTypeFilter, nextPage, sortBy, sortOrder);
+        }}
       />
     </div>
   );
