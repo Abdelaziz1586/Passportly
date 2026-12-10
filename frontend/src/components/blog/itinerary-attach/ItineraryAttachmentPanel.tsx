@@ -159,7 +159,10 @@ export function ItineraryAttachmentPanel({
               type="button"
               role="tab"
               aria-selected={sourceTab === 'mine'}
-              onClick={() => setSourceTab('mine')}
+              onClick={() => {
+                setSourceTab('mine');
+                setSearchQuery('');
+              }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 sourceTab === 'mine'
                   ? 'bg-primary text-primary-foreground'
@@ -172,7 +175,10 @@ export function ItineraryAttachmentPanel({
               type="button"
               role="tab"
               aria-selected={sourceTab === 'public'}
-              onClick={() => setSourceTab('public')}
+              onClick={() => {
+                setSourceTab('public');
+                setSearchQuery('');
+              }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 sourceTab === 'public'
                   ? 'bg-primary text-primary-foreground'
