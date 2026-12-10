@@ -1677,6 +1677,62 @@ Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Ne
 Date: 2026-12-09
 Student: Abdullah Emam
 Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-35 (#165, BLG-02, BLG-08, BLG-09 — Public Blog Listing, Search & Tag Pages)
+
+Prompt:
+Implement #165 [M2-35] Public Blog Listing, Search & Tag Pages (frontend/src/app/blog/page.tsx, frontend/src/app/blog/tags/[tag]/page.tsx, frontend/src/lib/api/blog.ts) using Dynamic SSR + SEO metadata, keyword search, tag filtering, sorting, pagination, loading/error/empty states, and semantic Passportly theme tokens.
+
+How the output was used:
+Created frontend/src/types/blog.ts and frontend/src/lib/api/blog.ts typed blog API & SSR wrappers, built BlogPostCard, BlogListControls, and BlogListingView under frontend/src/components/blog/listing/, and implemented Dynamic SSR routes with SEO metadata and loading skeletons at /blog and /blog/tags/[tag]. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-36 (#166, BLG-02, BLG-05, BLG-06, BLG-07 — Published Blog Post Detail + Likes & Comments)
+
+Prompt:
+Implement #166 [M2-36] Published Blog Post Detail (ISR/Static) + Likes & Comments (Client) at frontend/src/app/blog/[id]/page.tsx and frontend/src/components/blog/interactions/ with LikeButton, CommentsSection (create/edit/delete with confirmation modal), ReportContentSlot integration, and SEO metadata.
+
+How the output was used:
+Built ISR-rendered blog post detail page (/blog/[id], revalidate = 60, generateMetadata, notFound on 404/400), PostGallery lightbox, LikeButton (POST/DELETE /api/posts/:id/like with 409 conflict sync), and CommentsSection (POST /api/posts/:id/comments, PATCH /api/comments/:id, DELETE /api/comments/:id behind ConfirmDialog, and ReportContentSlot for post/comments). Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-37 (#167, BLG-12 — Public Author Profile Page)
+
+Prompt:
+Implement #167 [M2-37] Public Author Profile Page at frontend/src/app/blog/authors/[id]/page.tsx and frontend/src/components/blog/author/ with ISR/Static rendering, SEO metadata, author bio, and paginated published posts linking to /blog/[id].
+
+How the output was used:
+Created AuthorProfileView under frontend/src/components/blog/author/ (with author avatar/bio summary, sort controls, pagination, and loading/error/empty states) and ISR route frontend/src/app/blog/authors/[id]/page.tsx (revalidate = 60, generateMetadata, notFound on 404/400) + loading skeleton. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-38 (#168, BLG-03, BLG-04 — My Blog Posts & Drafts Management)
+
+Prompt:
+Implement #168 [M2-38] My Blog Posts & Drafts Management at frontend/src/app/blog/mine/page.tsx and frontend/src/components/blog/mine/ separating Draft vs Published posts with publish/unpublish actions, edit links, and ConfirmDialog before deletion.
+
+How the output was used:
+Built MyBlogPostsWorkspace under frontend/src/components/blog/mine/ (status tabs separating Drafts and Published, sort controls, quick Publish/Unpublish via PATCH /api/posts/:id, ConfirmDialog-guarded DELETE /api/posts/:id, and loading/error/empty states) and Dynamic SSR RequireAuth-protected route frontend/src/app/blog/mine/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
 Related Requirement: M2-39 (#169, BLG-01, BLG-04, BLG-08, BLG-10, GEN-08 — Blog Post Editor)
 
 Prompt:
