@@ -248,6 +248,9 @@ export function CreateModeratorForm() {
               value={role}
               onChange={(e) => {
                 const nextRole = e.target.value as Role.AIRLINE_MODERATOR | Role.HOTEL_MODERATOR;
+                if (nextRole !== role) {
+                  setProviderId('');
+                }
                 setRole(nextRole);
                 setVerifiedProvider(null);
                 setProviderLookupError(null);

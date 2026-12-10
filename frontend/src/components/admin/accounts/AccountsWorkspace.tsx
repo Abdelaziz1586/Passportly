@@ -166,7 +166,14 @@ export function AccountsWorkspace({ initialData }: AccountsWorkspaceProps) {
         description: `${reactivateTarget.email} is now ACTIVE and lockout flags have been cleared.`,
       });
       setReactivateTarget(null);
-      await loadAccounts(appliedSearch, roleFilter, statusFilter, page, sortBy, sortOrder);
+      const nextPage =
+        statusFilter &&
+        statusFilter !== AccountStatus.ACTIVE &&
+        data.data.length === 1 &&
+        page > 1
+          ? page - 1
+          : page;
+      await loadAccounts(appliedSearch, roleFilter, statusFilter, nextPage, sortBy, sortOrder);
     } catch (err) {
       toast({
         variant: 'danger',
@@ -488,9 +495,16 @@ export function AccountsWorkspace({ initialData }: AccountsWorkspaceProps) {
       <SuspendAccountModal
         account={suspendTarget}
         onClose={() => setSuspendTarget(null)}
-        onSuspended={() =>
-          void loadAccounts(appliedSearch, roleFilter, statusFilter, page, sortBy, sortOrder)
-        }
+        onSuspended={() => {
+          const nextPage =
+            statusFilter &&
+            statusFilter !== AccountStatus.SUSPENDED &&
+            data.data.length === 1 &&
+            page > 1
+              ? page - 1
+              : page;
+          void loadAccounts(appliedSearch, roleFilter, statusFilter, nextPage, sortBy, sortOrder);
+        }}
       />
 
       <ResetPasswordModal
