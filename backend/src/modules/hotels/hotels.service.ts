@@ -6,7 +6,12 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { BookingStatus, Role } from '../../common/enums';
+import {
+  BookingStatus,
+  BookingType,
+  PaymentStatus,
+  Role,
+} from '../../common/enums';
 import { AuthenticatedUser } from '../../common/interfaces/jwt-payload.interface';
 import { ReferenceDataService } from '../reference-data/reference-data.service';
 import { UploadsService } from '../uploads/uploads.service';
@@ -45,6 +50,31 @@ import {
   RoomAvailabilityDocument,
 } from './schemas/room-availability.schema';
 import { Room, RoomDocument } from './schemas/room.schema';
+
+type HotelReservationSummary = Pick<
+  HotelBooking,
+  | 'bookingReference'
+  | 'user'
+  | 'hotel'
+  | 'rooms'
+  | 'checkInDate'
+  | 'checkOutDate'
+  | 'nights'
+  | 'guestCount'
+  | 'primaryGuestName'
+  | 'primaryGuestEmail'
+  | 'primaryGuestPhone'
+  | 'specialRequests'
+  | 'totalPrice'
+  | 'currency'
+  | 'status'
+> & {
+  _id: Types.ObjectId;
+  paymentStatus: PaymentStatus | null;
+  confirmedAt?: Date;
+  cancelledAt?: Date;
+  createdAt?: Date;
+};
 
 @Injectable()
 export class HotelsService {
@@ -376,15 +406,59 @@ export class HotelsService {
     )
       throw new BadRequestException('Unsupported reservation sort field');
     const { page, limit, skip } = pagination(query.page, query.limit);
-    const data = await this.hotelBookingModel
-      .find(filter)
-      .select(
-        'bookingReference user hotel rooms checkInDate checkOutDate nights guestCount primaryGuestName primaryGuestEmail primaryGuestPhone specialRequests totalPrice currency status confirmedAt cancelledAt createdAt',
-      )
-      .sort({ [sortBy]: query.sortOrder === 'asc' ? 1 : -1, _id: 1 })
-      .skip(skip)
-      .limit(limit)
-      .lean();
+    const data =
+      await this.hotelBookingModel.aggregate<HotelReservationSummary>([
+        { $match: filter },
+        { $sort: { [sortBy]: query.sortOrder === 'asc' ? 1 : -1, _id: 1 } },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: 'payments',
+            let: { paymentId: '$payment', bookingId: '$_id' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $and: [
+                      { $eq: ['$_id', '$$paymentId'] },
+                      { $eq: ['$hotelBooking', '$$bookingId'] },
+                      { $eq: ['$bookingType', BookingType.HOTEL] },
+                    ],
+                  },
+                },
+              },
+              { $project: { _id: 0, status: 1 } },
+            ],
+            as: 'linkedPayment',
+          },
+        },
+        {
+          $project: {
+            bookingReference: 1,
+            user: 1,
+            hotel: 1,
+            rooms: 1,
+            checkInDate: 1,
+            checkOutDate: 1,
+            nights: 1,
+            guestCount: 1,
+            primaryGuestName: 1,
+            primaryGuestEmail: 1,
+            primaryGuestPhone: 1,
+            specialRequests: 1,
+            totalPrice: 1,
+            currency: 1,
+            status: 1,
+            confirmedAt: 1,
+            cancelledAt: 1,
+            createdAt: 1,
+            paymentStatus: {
+              $ifNull: [{ $arrayElemAt: ['$linkedPayment.status', 0] }, null],
+            },
+          },
+        },
+      ]);
     const total = await this.hotelBookingModel.countDocuments(filter);
     return paged(data, total, page, limit);
   }
