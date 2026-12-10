@@ -78,8 +78,6 @@ export function MyBlogPostsWorkspace({ initialPosts }: MyBlogPostsWorkspaceProps
   const [deleteTarget, setDeleteTarget] = React.useState<BlogPostItem | null>(null);
   const [deleting, setDeleting] = React.useState(false);
 
-  const hasInitialFetchedRef = React.useRef(Boolean(initialPosts));
-
   const loadPosts = React.useCallback(
     async (
       nextStatus: StatusFilter,
@@ -109,12 +107,10 @@ export function MyBlogPostsWorkspace({ initialPosts }: MyBlogPostsWorkspaceProps
   );
 
   React.useEffect(() => {
-    if (hasInitialFetchedRef.current) {
-      hasInitialFetchedRef.current = false;
-      return;
+    if (!initialPosts) {
+      void loadPosts('ALL', 1, 'updatedAt', 'desc');
     }
-    void loadPosts(statusFilter, 1, sortBy, sortOrder);
-  }, [loadPosts, sortBy, sortOrder, statusFilter]);
+  }, [initialPosts, loadPosts]);
 
   const handleTabChange = (nextStatus: StatusFilter) => {
     setStatusFilter(nextStatus);
@@ -136,7 +132,8 @@ export function MyBlogPostsWorkspace({ initialPosts }: MyBlogPostsWorkspaceProps
             : `"${updated.title}" has been moved back to your drafts.`,
       });
       if (statusFilter !== 'ALL' && statusFilter !== nextStatus) {
-        void loadPosts(statusFilter, 1, sortBy, sortOrder);
+        const nextPage = postsData.data.length === 1 && page > 1 ? page - 1 : page;
+        void loadPosts(statusFilter, nextPage, sortBy, sortOrder);
       } else {
         setPostsData((prev) => ({
           ...prev,
@@ -213,7 +210,7 @@ export function MyBlogPostsWorkspace({ initialPosts }: MyBlogPostsWorkspaceProps
             </div>
 
             <h2 className="text-lg font-semibold text-text">
-              {post.status === PostStatus.PUBLISHED ? (
+              {post.status === PostStatus.PUBLISHED && !post.isHidden ? (
                 <Link href={`/blog/${post.id}`} className="hover:text-primary">
                   {post.title}
                 </Link>
