@@ -664,6 +664,19 @@ Admin-only creation with seeded city/country matching, derived location metadata
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-17 (#147), HTL-11, HTL-12
+
+Prompt:
+Implement public hotel search with dynamic SSR, destination/date/party validation, filters, sorting, pagination, and preserved hotel-details query parameters.
+
+How the output was used:
+Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -675,6 +688,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Public active-hotel search with complete-stay availability, combined capacity across requested rooms, inclusive nightly price/rating/amenity/star filters, sorting and pagination. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-18 (#148), HTL-02, HTL-08, HTL-15, HTL-24
+
+Prompt:
+Implement public hotel details, full-stay room availability, multi-room guest allocation, review pagination, and URL-only hotel checkout handoff.
+
+How the output was used:
+Implemented the independent hotel detail route and scoped client selector with server-rendered hotel/reviews, UTC stay validation, live availability, policies, and checkout query serialization. Verified shared theme, lint, typecheck, production build, and browser workflows against isolated API fixtures.
 ================================================
 
 ================================================
@@ -856,6 +882,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Newest-first paginated reviews include current visible-review counts, average and rating breakdown; sanitize author/reply fields and label deactivated authors Deleted user. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-19 (#149), HTL-23, HTL-24, HTL-26
+
+Prompt:
+Implement completed-stay review creation, reloadable editing/deletion and assigned-moderator replies, keeping public review identities private.
+
+How the output was used:
+Added the scoped review workspace and a booking-owner review read endpoint rather than deriving ownership from public display names. Reviewed authorization and input limits; verified frontend lint/typecheck/build, backend checks, and isolated browser flows.
 ================================================
 
 ================================================
