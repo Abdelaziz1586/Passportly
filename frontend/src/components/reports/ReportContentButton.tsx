@@ -30,6 +30,10 @@ export function ReportContentButton({
   const [modalOpen, setModalOpen] = React.useState(false);
   const [reported, setReported] = React.useState(false);
 
+  React.useEffect(() => {
+    setReported(false);
+  }, [targetId, targetType]);
+
   if (hideWhenUnauthenticated && !isAuthenticated) {
     return null;
   }
