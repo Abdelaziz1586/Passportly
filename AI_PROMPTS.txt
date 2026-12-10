@@ -673,7 +673,7 @@ Prompt:
 Implement public hotel search with dynamic SSR, destination/date/party validation, filters, sorting, pagination, and preserved hotel-details query parameters.
 
 How the output was used:
-Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states.
+Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states. Combined browser verification later exposed early input loss during hydration in the public search and details forms. Added mounted fieldset gates and functional date updates in a focused follow-up after the original feature PRs were merged.
 ================================================
 
 ================================================
