@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { MessageSquare, Star } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import {
   Alert,
   Badge,
@@ -26,7 +27,7 @@ import {
   type EditorReview,
   type EditorReviewPage,
 } from "@/lib/api/hotel-review-editor";
-import { Role } from "@/types/enums";
+import { ReportTargetType, Role } from "@/types/enums";
 
 export function HotelReviewWorkspace({
   hotelId,
@@ -362,14 +363,26 @@ export function HotelReviewWorkspace({
                   </p>
                 )}
               </div>
-              <Badge variant="accent">{review.rating} / 5</Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="accent">{review.rating} / 5</Badge>
+                {review._id !== context?.review?._id && (
+                  <ReportContentSlot
+                    targetType={ReportTargetType.REVIEW}
+                    targetId={review._id}
+                    label="Report"
+                    targetTitle={review.title || "Hotel review"}
+                  />
+                )}
+              </div>
             </div>
             {review.title && (
               <p className="font-medium text-text">{review.title}</p>
             )}
-            <p className="whitespace-pre-line text-sm text-text-muted">
-              {review.comment}
-            </p>
+            {review.comment && (
+              <p className="whitespace-pre-line text-sm text-text-muted">
+                {review.comment}
+              </p>
+            )}
             {review.moderatorReply && (
               <blockquote className="rounded-lg border-l-2 border-primary bg-primary-soft p-4 text-sm text-text">
                 <strong className="text-xs text-primary">Hotel response</strong>
