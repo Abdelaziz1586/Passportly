@@ -1,9 +1,11 @@
-import { apiFetch } from '@/lib/api/client';
+import { API_BASE_URL, apiFetch } from '@/lib/api/client';
 import {
   BookingStatus,
   CabinClass,
   FlightStatus,
   PassengerType,
+  PaymentStatus,
+  RefundStatus,
   TripType,
 } from '@/types/enums';
 
@@ -365,6 +367,237 @@ export async function createHotelBooking(
   payload: CreateHotelBookingInput,
 ): Promise<HotelBookingResponse> {
   return apiFetch<HotelBookingResponse>('/hotel-bookings', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// My Flight Bookings, E-Ticket & Cancellation (FLT-23, FLT-25, FLT-26, PAY-03)
+// ---------------------------------------------------------------------------
+
+export interface FlightBookingListItem {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  tripType: TripType;
+  holdExpiresAt: string;
+  passengerCounts: FlightBookingPassengerCounts;
+  passengers: FlightBookingPassengerResponse[];
+  legs: FlightHoldLegResponse[];
+  baseFareTotal: number;
+  extraBaggageTotal: number;
+  taxesAndFees: number;
+  totalPrice: number;
+  currency: string;
+  policies: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface FlightBookingListMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface FlightBookingListResponse {
+  data: FlightBookingListItem[];
+  meta: FlightBookingListMeta;
+}
+
+export interface FlightBookingDetailsLeg {
+  segment: number;
+  flightId: string;
+  flightNumber: string | null;
+  airline: { id: string; name: string; iataCode: string } | null;
+  flightStatus: FlightStatus | null;
+  departureAirport: { iataCode: string; name: string; timezone: string } | null;
+  arrivalAirport: { iataCode: string; name: string; timezone: string } | null;
+  cabinClass: CabinClass;
+  departureTime: string;
+  arrivalTime: string;
+  unitPrice: number | null;
+  seatNumbers: string[];
+}
+
+export interface FlightBookingDetailsPassenger {
+  id: string | null;
+  firstName: string;
+  lastName: string;
+  type: PassengerType;
+  dateOfBirth: string | null;
+  gender: string | null;
+  passportNumber: string;
+  passportExpiry: string | null;
+  nationality: string | null;
+  extraBaggageCount: number;
+  extraBaggageFee: number | null;
+  eTicketNumber: string | null;
+  seatAssignments: string[];
+}
+
+export interface BookingPaymentSummary {
+  id: string;
+  status: PaymentStatus;
+  amount: number;
+  currency: string;
+  paidAt: string | null;
+}
+
+export interface BookingRefundSummary {
+  id: string;
+  status: RefundStatus;
+  amount: number;
+  currency: string;
+  reason: string | null;
+  policyCalculationNotes: string | null;
+  processedAt: string | null;
+}
+
+export interface FlightBookingDetails {
+  id: string;
+  bookingReference: string;
+  status: BookingStatus;
+  tripType: TripType;
+  holdExpiresAt: string | null;
+  passengerCounts: FlightBookingPassengerCounts;
+  passengers: FlightBookingDetailsPassenger[];
+  legs: FlightBookingDetailsLeg[];
+  baseFareTotal: number | null;
+  extraBaggageTotal: number | null;
+  taxesAndFees: number | null;
+  totalPrice: number | null;
+  currency: string;
+  policies: Record<string, unknown> | null;
+  policyAcceptedAt: string | null;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  refundAmount: number | null;
+  payment: BookingPaymentSummary | null;
+  refund: BookingRefundSummary | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ETicketEndpoint {
+  airport: {
+    iataCode: string;
+    name: string;
+    city: string | null;
+    timezone: string;
+  };
+  utc: string;
+  localTime: string;
+  utcOffset: string;
+}
+
+export interface ETicketLeg {
+  segment: number;
+  flightId: string;
+  flightNumber: string;
+  airline: { id: string; name: string; iataCode: string };
+  cabinClass: CabinClass;
+  durationMinutes: number;
+  departure: ETicketEndpoint;
+  arrival: ETicketEndpoint;
+  seatNumbers: string[];
+}
+
+export interface ETicketPassenger {
+  firstName: string;
+  lastName: string;
+  type: PassengerType;
+  eTicketNumber: string | null;
+  passportNumber: string;
+  extraBaggageCount: number;
+  seatAssignments: string[];
+}
+
+export interface ETicketResponse {
+  bookingId: string;
+  bookingReference: string;
+  status: BookingStatus;
+  tripType: TripType;
+  issuedAt: string | null;
+  passengers: ETicketPassenger[];
+  legs: ETicketLeg[];
+  totalPrice: number | null;
+  currency: string;
+}
+
+export interface FlightCancellationPreview {
+  bookingId: string;
+  bookingReference: string;
+  status: BookingStatus;
+  departureTime: string;
+  daysRemaining: number;
+  totalPrice: number;
+  currency: string;
+  tierApplied: {
+    daysBeforeDeparture: number;
+    refundPercentage: number;
+  } | null;
+  refundPercentage: number;
+  refundAmount: number;
+  policyCalculationNotes: string;
+}
+
+export interface CancellationResult {
+  bookingId: string;
+  bookingReference: string;
+  status: BookingStatus;
+  cancelledAt: string;
+  refundPercentage: number;
+  refundAmount: number;
+  currency: string;
+  policyCalculationNotes: string;
+  refund: {
+    id: string;
+    status: RefundStatus;
+    amount: number;
+    currency: string;
+  } | null;
+}
+
+export function getFlightETicketPdfUrl(bookingId: string): string {
+  return `${API_BASE_URL}/flight-bookings/${encodeURIComponent(bookingId)}/e-ticket?format=pdf`;
+}
+
+export async function listFlightBookings(params?: {
+  page?: number;
+  limit?: number;
+  status?: string;
+  sortBy?: 'createdAt' | 'departureDate' | 'totalPrice';
+  sortOrder?: 'asc' | 'desc';
+}): Promise<FlightBookingListResponse> {
+  return apiFetch<FlightBookingListResponse>('/flight-bookings', {
+    query: params,
+  });
+}
+
+export async function getFlightBookingDetails(bookingId: string): Promise<FlightBookingDetails> {
+  return apiFetch<FlightBookingDetails>(`/flight-bookings/${encodeURIComponent(bookingId)}`);
+}
+
+export async function getFlightETicket(bookingId: string): Promise<ETicketResponse> {
+  return apiFetch<ETicketResponse>(`/flight-bookings/${encodeURIComponent(bookingId)}/e-ticket`);
+}
+
+export async function getFlightCancellationPreview(
+  bookingId: string,
+): Promise<FlightCancellationPreview> {
+  return apiFetch<FlightCancellationPreview>(
+    `/flight-bookings/${encodeURIComponent(bookingId)}/cancellation-preview`,
+  );
+}
+
+export async function cancelFlightBooking(
+  bookingId: string,
+  payload: { confirm: true; reason?: string; expectedRefundAmount?: number },
+): Promise<CancellationResult> {
+  return apiFetch<CancellationResult>(`/flight-bookings/${encodeURIComponent(bookingId)}/cancel`, {
     method: 'POST',
     body: payload,
   });
