@@ -35,12 +35,17 @@ import {
   type HotelSearchPage,
 } from "@/lib/api/hotels";
 
-const money = (amount: number, currency: string) =>
-  new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
+const money = (amount: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+};
 
 interface Props {
   query: HotelSearchForm;
