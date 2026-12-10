@@ -1473,6 +1473,64 @@ describe('Hotel ticket API integration (real MongoDB replica set)', () => {
     });
   });
 
+  describe('M2-19 private review authoring context', () => {
+    it('returns only the booking owner context, including a hidden own review without identity expansion', async () => {
+      const review = await seedReview(4, true);
+      const url = `/api/hotel-bookings/${review.booking.toString()}/review`;
+      const response = await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', travelerCookie)
+        .expect(200);
+      const context = body<{
+        bookingId: string;
+        hotelId: string;
+        eligible: boolean;
+        review: Record<string, unknown>;
+      }>(response);
+      expect(context).toMatchObject({
+        bookingId: review.booking.toString(),
+        hotelId,
+        eligible: true,
+        review: { _id: review._id.toString(), rating: 4, isHidden: true },
+      });
+      expect(context.review).not.toHaveProperty('user');
+      expect(context.review).not.toHaveProperty('booking');
+      expect(context.review).not.toHaveProperty('moderatorReply.repliedBy');
+      await request(app.getHttpServer()).get(url).expect(401);
+      await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', strangerCookie)
+        .expect(404);
+      await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', moderatorCookie)
+        .expect(403);
+      await request(app.getHttpServer())
+        .get('/api/hotel-bookings/invalid/review')
+        .set('Cookie', travelerCookie)
+        .expect(400);
+    });
+    it('reports ineligible and unreviewed stays without creating or changing anything', async () => {
+      const booking = await seedBooking({
+        status: BookingStatus.PENDING_PAYMENT,
+      });
+      const url = `/api/hotel-bookings/${booking._id.toString()}/review`;
+      const response = await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', travelerCookie)
+        .expect(200);
+      expect(body(response)).toMatchObject({
+        eligible: false,
+        review: null,
+        bookingStatus: BookingStatus.PENDING_PAYMENT,
+      });
+      expect(await reviews.countDocuments()).toBe(0);
+      expect((await bookings.findById(booking._id).orFail()).status).toBe(
+        BookingStatus.PENDING_PAYMENT,
+      );
+    });
+  });
+
   ticket('SCRUM-66', () => {
     it('creates one optional-text rating per completed owned booking and refreshes hotel totals', async () => {
       const booking = await seedBooking({

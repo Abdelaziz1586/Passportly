@@ -846,6 +846,19 @@ Newest-first paginated reviews include current visible-review counts, average an
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-19 (#149), HTL-23, HTL-24, HTL-26
+
+Prompt:
+Implement completed-stay review creation, reloadable editing/deletion and assigned-moderator replies, keeping public review identities private.
+
+How the output was used:
+Added the scoped review workspace and a booking-owner review read endpoint rather than deriving ownership from public display names. Reviewed authorization and input limits; verified frontend lint/typecheck/build, backend checks, and isolated browser flows.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
