@@ -1741,3 +1741,17 @@ Implement #169 [M2-39] Blog Post Editor (Draft/Published, Tags & Validated Image
 How the output was used:
 Built BlogPostEditor under frontend/src/components/blog/editor/ (title/excerpt/content validation aligned with CreatePostDto/UpdatePostDto, Draft/Published toggle, tag slug chip manager up to 20 tags, JPEG/PNG/GIF/WebP 5MB validated image upload/queuing and ConfirmDialog-guarded deletion) and Dynamic SSR RequireAuth-protected routes /blog/new and /blog/[id]/edit. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-40 (#170, BLG-13 Optional — Attach Itinerary to Blog Post)
+
+Prompt:
+Implement #170 [M2-40] [Bonus] Attach Itinerary to Blog Post inside Editor & Post Detail under frontend/src/components/blog/itinerary-attach/ linking attached public itineraries directly to /itineraries/public/[id] via PATCH /api/posts/:id/itinerary.
+
+How the output was used:
+Built AttachedItineraryCard (fetches GET /api/itineraries/public/:id, renders preview with loading/error states and links directly to /itineraries/public/[id]) and ItineraryAttachmentPanel (browses user and community public itineraries, attaches/detaches via PATCH /api/posts/:id/itinerary with ConfirmDialog on detach) under frontend/src/components/blog/itinerary-attach/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================

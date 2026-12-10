@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { ItineraryAttachmentPanel } from '@/components/blog/itinerary-attach';
 import { useAuth } from '@/components/providers/AuthProvider';
 import {
   Alert,
@@ -97,6 +98,9 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
   const saving = savingTarget !== null;
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [authorMismatch, setAuthorMismatch] = React.useState(false);
+  const [attachedItinerary, setAttachedItinerary] = React.useState<string | null>(
+    initialPost?.attachedItinerary ?? null,
+  );
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const queuedFilesRef = React.useRef<QueuedFile[]>([]);
@@ -140,6 +144,7 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
         setStatus(loaded.status);
         setTags(loaded.tags ?? []);
         setImages(loaded.images ?? []);
+        setAttachedItinerary(loaded.attachedItinerary ?? null);
       } catch (err) {
         if (!cancelled) {
           setLoadError(getErrorMessage(err, 'Unable to load blog post for editing.'));
@@ -669,6 +674,18 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
           </div>
         )}
       </Card>
+
+      {mode === 'edit' && postId ? (
+        <ItineraryAttachmentPanel
+          postId={postId}
+          initialItineraryId={attachedItinerary}
+          onAttachedChange={setAttachedItinerary}
+        />
+      ) : (
+        <Alert variant="info" title="Attach a Public Itinerary">
+          Save this story as a draft (or publish it) first to link a public trip itinerary from your account or the community.
+        </Alert>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm">
         <Link href="/blog/mine">

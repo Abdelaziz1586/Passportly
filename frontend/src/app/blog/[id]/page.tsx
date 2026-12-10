@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Calendar, Compass, Tag, User as UserIcon } from 'lucide-react';
+import { ArrowLeft, Calendar, Tag, User as UserIcon } from 'lucide-react';
 import {
   CommentsSection,
   LikeButton,
   PostGallery,
 } from '@/components/blog/interactions';
+import { AttachedItineraryCard } from '@/components/blog/itinerary-attach';
 import { ReportContentSlot } from '@/components/slots/ReportContentSlot';
-import { Badge, Button, Card, ErrorBanner } from '@/components/ui';
+import { Badge, Card, ErrorBanner } from '@/components/ui';
 import { BRAND } from '@/config/theme';
 import { formatBlogDate, getAuthorDisplay } from '@/lib/api/blog';
 import { blogServerApi } from '@/lib/api/blog-server';
@@ -170,24 +171,7 @@ export default async function BlogPostDetailPage({
         </div>
 
         {post.attachedItinerary && (
-          <div className="flex flex-col gap-3 rounded-xl border border-primary/25 bg-primary-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <Compass className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-text">Attached Public Itinerary</p>
-                <p className="text-xs text-text-muted">
-                  Explore the day-by-day trip route and budget referenced in this story.
-                </p>
-              </div>
-            </div>
-            <Link href={`/itineraries/public/${encodeURIComponent(post.attachedItinerary)}`}>
-              <Button variant="primary" size="sm">
-                View Itinerary
-              </Button>
-            </Link>
-          </div>
+          <AttachedItineraryCard itineraryId={post.attachedItinerary} />
         )}
       </Card>
 
