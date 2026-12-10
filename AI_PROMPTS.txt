@@ -1994,3 +1994,16 @@ Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-12 (#142, FLT-02, FLT-11, FLT-12, FLT-15 — Public Flight Search)
+
+Prompt:
+Implement #142 [M2-12] Public Flight Search (/flights) using Dynamic SSR + Client Filters/Autocomplete integrating GET /api/flights/search and GET /api/airports, supporting one-way and round-trip flights, stops/cabin/price/currency filters, sorting, airport IANA timezone formatting, loading/error/empty states, and Passportly semantic theme tokens.
+
+How the output was used:
+Created frontend/src/lib/api/flights.ts (search query parsing, validation, party-fare currency guard, airport-local ISO time formatting, and handoff URL builders), AirportAutocomplete.tsx (GET /api/airports suggestions with IANA timezone display), FlightSearchView.tsx (one-way/round-trip search, filters, sorting, pagination, round-trip leg pairing), and Dynamic SSR page/loading routes under frontend/src/app/flights/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
