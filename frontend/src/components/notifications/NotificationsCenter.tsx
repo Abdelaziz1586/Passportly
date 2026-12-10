@@ -148,7 +148,6 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
     setMarkingId(notification.id);
     try {
       const updated = await notificationsApi.markAsRead(notification.id);
-      const nextUnread = Math.max(0, data.unreadCount - 1);
 
       if (readFilter === 'UNREAD') {
         const nextPage = data.data.length === 1 && page > 1 ? page - 1 : page;
@@ -156,7 +155,7 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
       } else {
         setData((prev) => ({
           ...prev,
-          unreadCount: nextUnread,
+          unreadCount: Math.max(0, prev.unreadCount - 1),
           data: prev.data.map((item) =>
             item.id === notification.id
               ? { ...item, ...updated, isRead: true, readAt: updated.readAt ?? new Date().toISOString() }
@@ -405,6 +404,7 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
                       {relTime && (
                         <span
                           title={fullTime || undefined}
+                          suppressHydrationWarning
                           className="inline-flex items-center gap-1 text-xs text-text-subtle"
                         >
                           <Clock className="h-3.5 w-3.5" />
@@ -418,7 +418,9 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
                     <p className="text-sm leading-relaxed text-text-muted">{notification.message}</p>
 
                     {notification.isRead && readTime && (
-                      <p className="text-xs text-text-subtle">Read on {readTime}</p>
+                      <p suppressHydrationWarning className="text-xs text-text-subtle">
+                        Read on {readTime}
+                      </p>
                     )}
                   </div>
 
