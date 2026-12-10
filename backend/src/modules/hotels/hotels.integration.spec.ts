@@ -19,6 +19,8 @@ import type { App } from 'supertest/types';
 import {
   AccountStatus,
   BookingStatus,
+  BookingType,
+  PaymentStatus,
   ProviderType,
   Role,
 } from '../../common/enums';
@@ -1422,6 +1424,68 @@ describe('Hotel ticket API integration (real MongoDB replica set)', () => {
         .set('Cookie', otherModeratorCookie)
         .send(policies())
         .expect(403);
+    });
+  });
+
+  describe('M2-22 reservation payment-status projection', () => {
+    it('reports the linked payment status with no provider payload or policy expansion', async () => {
+      const booking = await seedBooking();
+      const paymentId = new Types.ObjectId();
+      await bookings.db.collection('payments').insertOne({
+        _id: paymentId,
+        hotelBooking: booking._id,
+        bookingType: BookingType.HOTEL,
+        status: PaymentStatus.REFUNDED,
+        stripePaymentIntentId: 'fixture-provider-reference',
+        metadata: { fixtureOnly: 'must-not-be-returned' },
+      });
+      await bookings.updateOne(
+        { _id: booking._id },
+        { $set: { payment: paymentId } },
+      );
+      const result = body<Page<Record<string, unknown>>>(
+        await request(app.getHttpServer())
+          .get(hotelPath('/reservations'))
+          .set('Cookie', moderatorCookie)
+          .expect(200),
+      );
+      expect(result.data[0]).toMatchObject({
+        _id: booking._id.toString(),
+        status: BookingStatus.CONFIRMED,
+        paymentStatus: PaymentStatus.REFUNDED,
+      });
+      for (const key of [
+        'payment',
+        'linkedPayment',
+        'stripePaymentIntentId',
+        'metadata',
+        'policySnapshot',
+      ])
+        expect(result.data[0]).not.toHaveProperty(key);
+      expect(JSON.stringify(result)).not.toContain('must-not-be-returned');
+    });
+    it('does not infer payment from booking status or expose a mismatched payment relation', async () => {
+      const booking = await seedBooking();
+      const paymentId = new Types.ObjectId();
+      await bookings.db.collection('payments').insertOne({
+        _id: paymentId,
+        hotelBooking: new Types.ObjectId(),
+        bookingType: BookingType.HOTEL,
+        status: PaymentStatus.SUCCEEDED,
+      });
+      await bookings.updateOne(
+        { _id: booking._id },
+        { $set: { payment: paymentId } },
+      );
+      await seedBooking({ payment: null });
+      const result = body<Page<{ paymentStatus: PaymentStatus | null }>>(
+        await request(app.getHttpServer())
+          .get(hotelPath('/reservations'))
+          .set('Cookie', moderatorCookie)
+          .expect(200),
+      );
+      expect(result.total).toBe(2);
+      expect(result.data.every((row) => row.paymentStatus === null)).toBe(true);
     });
   });
 

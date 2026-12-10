@@ -870,6 +870,19 @@ Validate 24-hour times, unique nonnegative cancellation thresholds, refund perce
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-22 (#152), HTL-22
+
+Prompt:
+Implement the assigned-hotel reservations table with stay/room information, actual booking and payment statuses, filters and pagination.
+
+How the output was used:
+Implemented the independently scoped dynamic SSR reservations workspace and minimal payment-status projection without exposing payment secrets. Verified frontend lint/typecheck/build, backend checks, and fixture-backed filtering/pagination/authorization browser flows.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
