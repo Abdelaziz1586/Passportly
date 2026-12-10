@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Building2, ImagePlus, ShieldCheck } from "lucide-react";
 import {
   Badge,
@@ -31,6 +31,8 @@ export function HotelProfileEditor({
 }: {
   initialHotel: ManagedHotelProfile;
 }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [hotel, setHotel] = useState(initialHotel);
   const { toast } = useToast();
   const [profile, setProfile] = useState({
@@ -274,151 +276,183 @@ export function HotelProfileEditor({
         <h2 className="mb-5 flex items-center gap-2 text-xl font-bold text-text">
           <Building2 className="h-5 w-5 text-primary" /> Hotel profile
         </h2>
-        <form onSubmit={saveProfile} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Hotel name"
-              required
-              maxLength={150}
-              value={profile.name}
-              onChange={(event) =>
-                setProfile({ ...profile, name: event.target.value })
-              }
-            />
-            <Select
-              label="Star rating"
-              value={profile.starRating}
-              options={[1, 2, 3, 4, 5].map((value) => ({
-                value: String(value),
-                label: `${value} stars`,
-              }))}
-              onChange={(event) =>
-                setProfile({ ...profile, starRating: event.target.value })
-              }
-            />
-            <Input
-              label="Address"
-              required
-              maxLength={300}
-              value={profile.address}
-              onChange={(event) =>
-                setProfile({ ...profile, address: event.target.value })
-              }
-            />
-            <div>
+        <form onSubmit={saveProfile}>
+          <fieldset disabled={!ready} className="min-w-0 w-full space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="City"
+                label="Hotel name"
                 required
-                value={cityName}
-                autoComplete="off"
-                hint="Select a seeded city; its country is derived by the server."
-                onChange={(event) => {
-                  setCityName(event.target.value);
-                  setCitySearch(event.target.value);
-                  setProfile({ ...profile, city: "" });
-                }}
+                maxLength={150}
+                value={profile.name}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
               />
-              {searchingCities && (
-                <p role="status" className="mt-2 text-xs text-text-muted">
-                  Finding cities…
-                </p>
-              )}
-              {citySearch && (
-                <div className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-border bg-surface">
-                  {cities.length
-                    ? cities.map((city) => (
-                        <button
-                          key={city.id}
-                          type="button"
-                          className="block w-full px-3 py-2 text-left text-sm text-text hover:bg-primary-soft"
-                          onClick={() => {
-                            setCityName(`${city.name}, ${city.countryCode}`);
-                            setCitySearch("");
-                            setProfile({ ...profile, city: city.id });
-                          }}
-                        >
-                          {city.name}, {city.countryCode}
-                        </button>
-                      ))
-                    : !searchingCities && (
-                        <p className="p-3 text-xs text-text-muted">
-                          No cities found. Try another name.
-                        </p>
-                      )}
-                </div>
-              )}
+              <Select
+                label="Star rating"
+                value={profile.starRating}
+                options={[1, 2, 3, 4, 5].map((value) => ({
+                  value: String(value),
+                  label: `${value} stars`,
+                }))}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    starRating: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                label="Address"
+                required
+                maxLength={300}
+                value={profile.address}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    address: event.target.value,
+                  }))
+                }
+              />
+              <div>
+                <Input
+                  label="City"
+                  required
+                  value={cityName}
+                  autoComplete="off"
+                  hint="Select a seeded city; its country is derived by the server."
+                  onChange={(event) => {
+                    setCityName(event.target.value);
+                    setCitySearch(event.target.value);
+                    setProfile((current) => ({ ...current, city: "" }));
+                  }}
+                />
+                {searchingCities && (
+                  <p role="status" className="mt-2 text-xs text-text-muted">
+                    Finding cities…
+                  </p>
+                )}
+                {citySearch && (
+                  <div className="mt-2 max-h-44 overflow-y-auto rounded-lg border border-border bg-surface">
+                    {cities.length
+                      ? cities.map((city) => (
+                          <button
+                            key={city.id}
+                            type="button"
+                            className="block w-full px-3 py-2 text-left text-sm text-text hover:bg-primary-soft"
+                            onClick={() => {
+                              setCityName(`${city.name}, ${city.countryCode}`);
+                              setCitySearch("");
+                              setProfile((current) => ({
+                                ...current,
+                                city: city.id,
+                              }));
+                            }}
+                          >
+                            {city.name}, {city.countryCode}
+                          </button>
+                        ))
+                      : !searchingCities && (
+                          <p className="p-3 text-xs text-text-muted">
+                            No cities found. Try another name.
+                          </p>
+                        )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-          <Textarea
-            label="Description"
-            maxLength={5000}
-            rows={4}
-            value={profile.description}
-            onChange={(event) =>
-              setProfile({ ...profile, description: event.target.value })
-            }
-          />
-          <Input
-            label="Amenities"
-            value={profile.amenities}
-            onChange={(event) =>
-              setProfile({ ...profile, amenities: event.target.value })
-            }
-            hint="Comma separated, up to 50 amenities."
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Contact email"
-              type="email"
-              maxLength={255}
-              value={profile.contactEmail}
+            <Textarea
+              label="Description"
+              maxLength={5000}
+              rows={4}
+              value={profile.description}
               onChange={(event) =>
-                setProfile({ ...profile, contactEmail: event.target.value })
-              }
-              hint="Leave blank to preserve an existing email."
-            />
-            <Input
-              label="Contact phone"
-              maxLength={30}
-              value={profile.contactPhone}
-              onChange={(event) =>
-                setProfile({ ...profile, contactPhone: event.target.value })
+                setProfile((current) => ({
+                  ...current,
+                  description: event.target.value,
+                }))
               }
             />
             <Input
-              label="Latitude"
-              type="number"
-              step="any"
-              min={-90}
-              max={90}
-              value={profile.latitude}
+              label="Amenities"
+              value={profile.amenities}
               onChange={(event) =>
-                setProfile({ ...profile, latitude: event.target.value })
+                setProfile((current) => ({
+                  ...current,
+                  amenities: event.target.value,
+                }))
               }
+              hint="Comma separated, up to 50 amenities."
             />
-            <Input
-              label="Longitude"
-              type="number"
-              step="any"
-              min={-180}
-              max={180}
-              value={profile.longitude}
-              onChange={(event) =>
-                setProfile({ ...profile, longitude: event.target.value })
-              }
-            />
-          </div>
-          <p className="text-xs text-text-muted">
-            Prices use {hotel.baseCurrency}. Blank coordinates preserve their
-            existing values.
-          </p>
-          <Button
-            type="submit"
-            isLoading={busy === "profile"}
-            disabled={Boolean(busy)}
-          >
-            Save hotel profile
-          </Button>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Contact email"
+                type="email"
+                maxLength={255}
+                value={profile.contactEmail}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    contactEmail: event.target.value,
+                  }))
+                }
+                hint="Leave blank to preserve an existing email."
+              />
+              <Input
+                label="Contact phone"
+                maxLength={30}
+                value={profile.contactPhone}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    contactPhone: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                label="Latitude"
+                type="number"
+                step="any"
+                min={-90}
+                max={90}
+                value={profile.latitude}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    latitude: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                label="Longitude"
+                type="number"
+                step="any"
+                min={-180}
+                max={180}
+                value={profile.longitude}
+                onChange={(event) =>
+                  setProfile((current) => ({
+                    ...current,
+                    longitude: event.target.value,
+                  }))
+                }
+              />
+            </div>
+            <p className="text-xs text-text-muted">
+              Prices use {hotel.baseCurrency}. Blank coordinates preserve their
+              existing values.
+            </p>
+            <Button
+              type="submit"
+              isLoading={busy === "profile"}
+              disabled={Boolean(busy)}
+            >
+              Save hotel profile
+            </Button>
+          </fieldset>
         </form>
       </Card>
       <Card className="space-y-5">
@@ -469,36 +503,41 @@ export function HotelProfileEditor({
             </div>
           ))}
         </div>
-        <form onSubmit={upload} className="flex flex-wrap items-end gap-4">
-          <div className="min-w-0 flex-1">
-            <Input
-              ref={fileInput}
-              label="Choose hotel photos"
-              type="file"
-              accept="image/jpeg,image/png"
-              multiple
-              disabled={Boolean(busy) || hotel.images.length >= 5}
-              onChange={(event) => {
-                const chosen = Array.from(event.target.files ?? []);
-                setFiles(chosen);
-                setError(
-                  chosen.length
-                    ? validateHotelImages(chosen, hotel.images.length)
-                    : null,
-                );
-              }}
-              hint="The server also verifies the actual file content."
-            />
-          </div>
-          <Button
-            type="submit"
-            disabled={
-              Boolean(busy) || !files.length || hotel.images.length >= 5
-            }
-            isLoading={busy === "images"}
+        <form onSubmit={upload}>
+          <fieldset
+            disabled={!ready}
+            className="min-w-0 w-full flex flex-wrap items-end gap-4"
           >
-            Upload photos
-          </Button>
+            <div className="min-w-0 flex-1">
+              <Input
+                ref={fileInput}
+                label="Choose hotel photos"
+                type="file"
+                accept="image/jpeg,image/png"
+                multiple
+                disabled={Boolean(busy) || hotel.images.length >= 5}
+                onChange={(event) => {
+                  const chosen = Array.from(event.target.files ?? []);
+                  setFiles(chosen);
+                  setError(
+                    chosen.length
+                      ? validateHotelImages(chosen, hotel.images.length)
+                      : null,
+                  );
+                }}
+                hint="The server also verifies the actual file content."
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={
+                Boolean(busy) || !files.length || hotel.images.length >= 5
+              }
+              isLoading={busy === "images"}
+            >
+              Upload photos
+            </Button>
+          </fieldset>
         </form>
       </Card>
       <Card>
@@ -507,146 +546,160 @@ export function HotelProfileEditor({
           Changes apply to future bookings. Existing reservations keep their
           captured policies.
         </p>
-        <form onSubmit={savePolicies} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Check-in time"
-              type="time"
-              required
-              value={policies.checkInTime}
-              onChange={(event) =>
-                setPolicies({ ...policies, checkInTime: event.target.value })
-              }
-            />
-            <Input
-              label="Check-out time"
-              type="time"
-              required
-              value={policies.checkOutTime}
-              onChange={(event) =>
-                setPolicies({ ...policies, checkOutTime: event.target.value })
-              }
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(
-              [
-                ["allowCancellation", "Allow cancellations"],
-                ["childrenAllowed", "Children allowed"],
-                ["petsAllowed", "Pets allowed"],
-                ["smokingAllowed", "Smoking allowed"],
-              ] as const
-            ).map(([field, label]) => (
-              <label
-                key={field}
-                className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm text-text"
-              >
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-primary"
-                  checked={policies[field]}
-                  onChange={(event) =>
-                    setPolicies({ ...policies, [field]: event.target.checked })
-                  }
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-          <fieldset className="space-y-3 rounded-xl border border-border p-4">
-            <legend className="px-2 text-sm font-semibold text-text">
-              Cancellation refund tiers
-            </legend>
-            <p className="text-xs leading-5 text-text-muted">
-              The highest threshold at or below the whole days remaining before
-              check-in applies. If none applies, the refund is 0%. Tiers are
-              retained when cancellation is disabled.
-            </p>
-            {!tiers.length && (
-              <p className="text-sm text-text-muted">
-                No refund tiers configured.
-              </p>
-            )}
-            {tiers.map((tier, index) => (
-              <div
-                key={tier.key}
-                className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
-              >
-                <Input
-                  label={`Days before check-in · tier ${index + 1}`}
-                  required
-                  type="number"
-                  min={0}
-                  max={3650}
-                  value={tier.days}
-                  onChange={(event) =>
-                    setTiers(
-                      tiers.map((item) =>
-                        item.key === tier.key
-                          ? { ...item, days: event.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
-                <Input
-                  label={`Refund percentage · tier ${index + 1}`}
-                  required
-                  type="number"
-                  min={0}
-                  max={100}
-                  step="0.01"
-                  value={tier.refund}
-                  onChange={(event) =>
-                    setTiers(
-                      tiers.map((item) =>
-                        item.key === tier.key
-                          ? { ...item, refund: event.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    setTiers(tiers.filter((item) => item.key !== tier.key))
-                  }
-                  aria-label={`Remove tier ${index + 1}`}
+        <form onSubmit={savePolicies}>
+          <fieldset disabled={!ready} className="min-w-0 w-full space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Check-in time"
+                type="time"
+                required
+                value={policies.checkInTime}
+                onChange={(event) =>
+                  setPolicies((current) => ({
+                    ...current,
+                    checkInTime: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                label="Check-out time"
+                type="time"
+                required
+                value={policies.checkOutTime}
+                onChange={(event) =>
+                  setPolicies((current) => ({
+                    ...current,
+                    checkOutTime: event.target.value,
+                  }))
+                }
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ["allowCancellation", "Allow cancellations"],
+                  ["childrenAllowed", "Children allowed"],
+                  ["petsAllowed", "Pets allowed"],
+                  ["smokingAllowed", "Smoking allowed"],
+                ] as const
+              ).map(([field, label]) => (
+                <label
+                  key={field}
+                  className="flex items-center gap-3 rounded-lg border border-border p-3 text-sm text-text"
                 >
-                  Remove tier
-                </Button>
-              </div>
-            ))}
-            <Button
-              variant="outline"
-              disabled={tiers.length >= 50}
-              onClick={() =>
-                setTiers([
-                  ...tiers,
-                  { key: `new-${nextTier.current++}`, days: "", refund: "" },
-                ])
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={policies[field]}
+                    onChange={(event) =>
+                      setPolicies((current) => ({
+                        ...current,
+                        [field]: event.target.checked,
+                      }))
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <fieldset className="space-y-3 rounded-xl border border-border p-4">
+              <legend className="px-2 text-sm font-semibold text-text">
+                Cancellation refund tiers
+              </legend>
+              <p className="text-xs leading-5 text-text-muted">
+                The highest threshold at or below the whole days remaining
+                before check-in applies. If none applies, the refund is 0%.
+                Tiers are retained when cancellation is disabled.
+              </p>
+              {!tiers.length && (
+                <p className="text-sm text-text-muted">
+                  No refund tiers configured.
+                </p>
+              )}
+              {tiers.map((tier, index) => (
+                <div
+                  key={tier.key}
+                  className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
+                >
+                  <Input
+                    label={`Days before check-in · tier ${index + 1}`}
+                    required
+                    type="number"
+                    min={0}
+                    max={3650}
+                    value={tier.days}
+                    onChange={(event) =>
+                      setTiers(
+                        tiers.map((item) =>
+                          item.key === tier.key
+                            ? { ...item, days: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    label={`Refund percentage · tier ${index + 1}`}
+                    required
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="0.01"
+                    value={tier.refund}
+                    onChange={(event) =>
+                      setTiers(
+                        tiers.map((item) =>
+                          item.key === tier.key
+                            ? { ...item, refund: event.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Button
+                    variant="ghost"
+                    onClick={() =>
+                      setTiers(tiers.filter((item) => item.key !== tier.key))
+                    }
+                    aria-label={`Remove tier ${index + 1}`}
+                  >
+                    Remove tier
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="outline"
+                disabled={tiers.length >= 50}
+                onClick={() =>
+                  setTiers([
+                    ...tiers,
+                    { key: `new-${nextTier.current++}`, days: "", refund: "" },
+                  ])
+                }
+              >
+                Add refund tier
+              </Button>
+            </fieldset>
+            <Textarea
+              label="House rules and terms"
+              rows={4}
+              maxLength={5000}
+              value={policies.termsText ?? ""}
+              onChange={(event) =>
+                setPolicies((current) => ({
+                  ...current,
+                  termsText: event.target.value,
+                }))
               }
+            />
+            <Button
+              type="submit"
+              isLoading={busy === "policies"}
+              disabled={Boolean(busy)}
             >
-              Add refund tier
+              Save hotel policies
             </Button>
           </fieldset>
-          <Textarea
-            label="House rules and terms"
-            rows={4}
-            maxLength={5000}
-            value={policies.termsText ?? ""}
-            onChange={(event) =>
-              setPolicies({ ...policies, termsText: event.target.value })
-            }
-          />
-          <Button
-            type="submit"
-            isLoading={busy === "policies"}
-            disabled={Boolean(busy)}
-          >
-            Save hotel policies
-          </Button>
         </form>
       </Card>
       <ConfirmDialog
