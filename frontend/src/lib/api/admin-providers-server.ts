@@ -36,6 +36,15 @@ interface ServerBookingRow {
   };
 }
 
+interface ServerAirlineResponse {
+  id?: string;
+  _id?: string;
+  name: string;
+  iataCode?: string;
+  icaoCode?: string;
+  isActive: boolean;
+}
+
 export const adminProvidersServerApi = {
   async discoverProviders(): Promise<DiscoveredProviderItem[] | null> {
     const [airlineModRes, hotelModRes, auditRes, bookingsRes] = await Promise.allSettled([
@@ -66,11 +75,34 @@ export const adminProvidersServerApi = {
       return null;
     }
 
-    return buildProviderDirectoryFromPayloads({
+    const items = buildProviderDirectoryFromPayloads({
       airlineAccounts: airlineModRes.status === 'fulfilled' ? airlineModRes.value.data : [],
       hotelAccounts: hotelModRes.status === 'fulfilled' ? hotelModRes.value.data : [],
       auditLogs: auditRes.status === 'fulfilled' ? auditRes.value.data : [],
       hotelBookings: bookingsRes.status === 'fulfilled' ? bookingsRes.value.data : [],
     });
+
+    const airlineItems = items.filter((item) => item.type === ProviderType.AIRLINE);
+    if (airlineItems.length > 0) {
+      const enrichments = await Promise.allSettled(
+        airlineItems.map((item) =>
+          serverApiFetch<ServerAirlineResponse>(`/airlines/${encodeURIComponent(item.id)}`, {
+            withAuthCookies: false,
+          }),
+        ),
+      );
+      enrichments.forEach((res, idx) => {
+        if (res.status === 'fulfilled') {
+          const target = airlineItems[idx];
+          target.name = res.value.name;
+          target.isActive = res.value.isActive;
+          target.subtitle = res.value.iataCode
+            ? `IATA ${res.value.iataCode}${res.value.icaoCode ? ` • ICAO ${res.value.icaoCode}` : ''}`
+            : target.subtitle;
+        }
+      });
+    }
+
+    return items;
   },
 };

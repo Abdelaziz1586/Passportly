@@ -280,6 +280,11 @@ export function ProvidersManagementWorkspace({
         if (inspectedProvider?.id === res.id) {
           setInspectedProvider((prev) => (prev ? { ...prev, isActive: false } : null));
         }
+        if (res.type === ProviderType.HOTEL) {
+          setHotelHits((prev) => (prev ? prev.filter((hit) => hit.id !== res.id) : prev));
+        } else if (res.type === ProviderType.AIRLINE) {
+          setFlightHits((prev) => (prev ? prev.filter((hit) => hit.airlineId !== res.id) : prev));
+        }
         toast({
           variant: 'success',
           title: `${res.name} deactivated`,
