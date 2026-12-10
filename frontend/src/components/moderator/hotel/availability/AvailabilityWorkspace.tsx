@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { CalendarDays } from "lucide-react";
 import {
   Alert,
@@ -50,6 +50,8 @@ export function AvailabilityWorkspace({
   calendar,
   error,
 }: Props) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const router = useRouter();
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
@@ -208,26 +210,36 @@ export function AvailabilityWorkspace({
         </p>
       </header>
       <Card>
-        <form onSubmit={show} className="grid items-end gap-4 sm:grid-cols-3">
-          <Input
-            label="Calendar start"
-            required
-            type="date"
-            value={view.start}
-            onChange={(event) =>
-              setView({ ...view, start: event.target.value })
-            }
-          />
-          <Input
-            label="Calendar end (exclusive)"
-            required
-            type="date"
-            value={view.end}
-            onChange={(event) => setView({ ...view, end: event.target.value })}
-          />
-          <Button type="submit" isLoading={pending} disabled={busy}>
-            Show calendar
-          </Button>
+        <form onSubmit={show}>
+          <fieldset
+            disabled={!ready}
+            className="min-w-0 w-full grid items-end gap-4 sm:grid-cols-3"
+          >
+            <Input
+              label="Calendar start"
+              required
+              type="date"
+              value={view.start}
+              onChange={(event) =>
+                setView((current) => ({
+                  ...current,
+                  start: event.target.value,
+                }))
+              }
+            />
+            <Input
+              label="Calendar end (exclusive)"
+              required
+              type="date"
+              value={view.end}
+              onChange={(event) =>
+                setView((current) => ({ ...current, end: event.target.value }))
+              }
+            />
+            <Button type="submit" isLoading={pending} disabled={busy}>
+              Show calendar
+            </Button>
+          </fieldset>
         </form>
       </Card>
       <ErrorBanner
@@ -370,134 +382,147 @@ export function AvailabilityWorkspace({
               exist; overlapping initialization is rejected as a whole.
             </p>
           </div>
-          <form onSubmit={submit} className="space-y-5">
-            <fieldset
-              disabled={busy || pending}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              <Select
-                label="Room"
-                required
-                value={roomId}
-                onChange={(event) => setRoomId(event.target.value)}
-                options={activeRooms.map((room) => ({
-                  value: room.roomId,
-                  label: room.name,
-                }))}
-              />
-              <Select
-                label="Operation"
-                value={mode}
-                onChange={(event) => setMode(event.target.value)}
-                options={[
-                  { value: "update", label: "Update initialized nights" },
-                  { value: "initialize", label: "Initialize new nights" },
-                ]}
-              />
-              <Input
-                label="Nightly units"
-                type="number"
-                min={reservedFloor}
-                max={10000}
-                value={units}
-                onChange={(event) => setUnits(event.target.value)}
-                placeholder="Leave unchanged / use room total"
-                hint="Cannot exceed room total or drop below booked + held."
-              />
-              <Input
-                label="Start date (inclusive)"
-                type="date"
-                required
-                value={range.start}
-                onChange={(event) =>
-                  setRange({ ...range, start: event.target.value })
-                }
-              />
-              <Input
-                label="End date (exclusive)"
-                type="date"
-                required
-                value={range.end}
-                onChange={(event) =>
-                  setRange({ ...range, end: event.target.value })
-                }
-              />
-              <Select
-                label="Nightly pricing"
-                value={priceMode}
-                onChange={(event) => setPriceMode(event.target.value)}
-                options={[
-                  {
-                    value: "unchanged",
-                    label: "Leave unchanged / use base price",
-                  },
-                  { value: "override", label: "Set nightly override" },
-                  { value: "base", label: "Restore room base price" },
-                ]}
-              />
-              {priceMode === "override" && (
-                <Input
-                  label="Price override (USD)"
-                  type="number"
+          <form onSubmit={submit}>
+            <fieldset disabled={!ready} className="min-w-0 w-full space-y-5">
+              <fieldset
+                disabled={busy || pending}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                <Select
+                  label="Room"
                   required
-                  min="0.01"
-                  max={1000000}
-                  step="0.01"
-                  value={price}
-                  onChange={(event) => setPrice(event.target.value)}
+                  value={roomId}
+                  onChange={(event) => setRoomId(event.target.value)}
+                  options={activeRooms.map((room) => ({
+                    value: room.roomId,
+                    label: room.name,
+                  }))}
+                />
+                <Select
+                  label="Operation"
+                  value={mode}
+                  onChange={(event) => setMode(event.target.value)}
+                  options={[
+                    { value: "update", label: "Update initialized nights" },
+                    { value: "initialize", label: "Initialize new nights" },
+                  ]}
+                />
+                <Input
+                  label="Nightly units"
+                  type="number"
+                  min={reservedFloor}
+                  max={10000}
+                  value={units}
+                  onChange={(event) => setUnits(event.target.value)}
+                  placeholder="Leave unchanged / use room total"
+                  hint="Cannot exceed room total or drop below booked + held."
+                />
+                <Input
+                  label="Start date (inclusive)"
+                  type="date"
+                  required
+                  value={range.start}
+                  onChange={(event) =>
+                    setRange((current) => ({
+                      ...current,
+                      start: event.target.value,
+                    }))
+                  }
+                />
+                <Input
+                  label="End date (exclusive)"
+                  type="date"
+                  required
+                  value={range.end}
+                  onChange={(event) =>
+                    setRange((current) => ({
+                      ...current,
+                      end: event.target.value,
+                    }))
+                  }
+                />
+                <Select
+                  label="Nightly pricing"
+                  value={priceMode}
+                  onChange={(event) => setPriceMode(event.target.value)}
+                  options={[
+                    {
+                      value: "unchanged",
+                      label: "Leave unchanged / use base price",
+                    },
+                    { value: "override", label: "Set nightly override" },
+                    { value: "base", label: "Restore room base price" },
+                  ]}
+                />
+                {priceMode === "override" && (
+                  <Input
+                    label="Price override (USD)"
+                    type="number"
+                    required
+                    min="0.01"
+                    max={1000000}
+                    step="0.01"
+                    value={price}
+                    onChange={(event) => setPrice(event.target.value)}
+                  />
+                )}
+                <Select
+                  label="Blocked dates"
+                  value={blocked}
+                  onChange={(event) => setBlocked(event.target.value)}
+                  options={[
+                    {
+                      value: "unchanged",
+                      label: "Leave unchanged / available",
+                    },
+                    { value: "block", label: "Block selected dates" },
+                    { value: "unblock", label: "Unblock selected dates" },
+                  ]}
+                />
+              </fieldset>
+              {blocked === "block" && (
+                <Textarea
+                  label="Block reason"
+                  maxLength={500}
+                  rows={2}
+                  value={reason}
+                  disabled={busy}
+                  onChange={(event) => setReason(event.target.value)}
                 />
               )}
-              <Select
-                label="Blocked dates"
-                value={blocked}
-                onChange={(event) => setBlocked(event.target.value)}
-                options={[
-                  { value: "unchanged", label: "Leave unchanged / available" },
-                  { value: "block", label: "Block selected dates" },
-                  { value: "unblock", label: "Unblock selected dates" },
-                ]}
-              />
+              <p className="text-xs text-text-muted">
+                Largest booked + held allocation visible in this range:{" "}
+                {reservedFloor}. The server rechecks every affected night and
+                reservation atomically.
+              </p>
+              {selectedNights.some(
+                (night) => night.reservations.length > 0,
+              ) && (
+                <div className="rounded-lg bg-info-soft p-3 text-xs text-info">
+                  <p className="mb-2 font-semibold">
+                    Reservations in the selected range
+                  </p>
+                  {selectedNights
+                    .filter((night) => night.reservations.length)
+                    .map((night) => (
+                      <p key={night.date}>
+                        {night.date.slice(0, 10)}:{" "}
+                        {night.reservations
+                          .map(
+                            (reservation) =>
+                              `${reservation.bookingReference} (${reservation.status})`,
+                          )
+                          .join(", ")}
+                      </p>
+                    ))}
+                </div>
+              )}
+              <Button type="submit" isLoading={busy} disabled={pending}>
+                {mode === "initialize"
+                  ? "Initialize availability"
+                  : "Save availability changes"}
+              </Button>
             </fieldset>
-            {blocked === "block" && (
-              <Textarea
-                label="Block reason"
-                maxLength={500}
-                rows={2}
-                value={reason}
-                disabled={busy}
-                onChange={(event) => setReason(event.target.value)}
-              />
-            )}
-            <p className="text-xs text-text-muted">
-              Largest booked + held allocation visible in this range:{" "}
-              {reservedFloor}. The server rechecks every affected night and
-              reservation atomically.
-            </p>
-            {selectedNights.some((night) => night.reservations.length > 0) && (
-              <div className="rounded-lg bg-info-soft p-3 text-xs text-info">
-                <p className="mb-2 font-semibold">
-                  Reservations in the selected range
-                </p>
-                {selectedNights
-                  .filter((night) => night.reservations.length)
-                  .map((night) => (
-                    <p key={night.date}>
-                      {night.date.slice(0, 10)}:{" "}
-                      {night.reservations
-                        .map(
-                          (reservation) =>
-                            `${reservation.bookingReference} (${reservation.status})`,
-                        )
-                        .join(", ")}
-                    </p>
-                  ))}
-              </div>
-            )}
-            <Button type="submit" isLoading={busy} disabled={pending}>
-              {mode === "initialize"
-                ? "Initialize availability"
-                : "Save availability changes"}
-            </Button>
           </form>
         </Card>
       )}
