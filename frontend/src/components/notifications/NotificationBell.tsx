@@ -21,6 +21,7 @@ import {
   emitNotificationsUpdated,
   NOTIFICATIONS_UPDATED_EVENT,
   notificationsApi,
+  NotificationsSyncSource,
 } from '@/lib/api/notifications';
 import { NotificationItem } from '@/types/notifications';
 
@@ -83,7 +84,9 @@ export function NotificationBell() {
   React.useEffect(() => {
     if (!isAuthenticated) return;
 
-    const handleSync = () => {
+    const handleSync = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: NotificationsSyncSource }>).detail;
+      if (detail?.source === 'bell') return;
       void fetchNotifications(true);
     };
     const handleFocus = () => {
@@ -144,9 +147,11 @@ export function NotificationBell() {
     }
   };
 
-  const handleMarkAsRead = async (notification: NotificationItem, closeAfter = false) => {
+  const handleMarkAsRead = async (notification: NotificationItem, closeImmediately = false) => {
+    if (closeImmediately) {
+      setOpen(false);
+    }
     if (notification.isRead) {
-      if (closeAfter) setOpen(false);
       return;
     }
     setMarkingId(notification.id);
@@ -156,7 +161,7 @@ export function NotificationBell() {
         prev.map((item) => (item.id === notification.id ? { ...item, ...updated, isRead: true } : item)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-      emitNotificationsUpdated();
+      emitNotificationsUpdated('bell');
     } catch (err) {
       toast({
         variant: 'danger',
@@ -165,9 +170,6 @@ export function NotificationBell() {
       });
     } finally {
       setMarkingId(null);
-      if (closeAfter) {
-        setOpen(false);
-      }
     }
   };
 
@@ -179,7 +181,7 @@ export function NotificationBell() {
       const nowIso = res.readAt || new Date().toISOString();
       setItems((prev) => prev.map((item) => ({ ...item, isRead: true, readAt: item.readAt || nowIso })));
       setUnreadCount(0);
-      emitNotificationsUpdated();
+      emitNotificationsUpdated('bell');
       toast({
         variant: 'success',
         title: 'Notifications cleared',

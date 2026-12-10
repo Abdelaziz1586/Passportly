@@ -8,9 +8,15 @@ import {
 
 export const NOTIFICATIONS_UPDATED_EVENT = 'passportly:notifications-updated';
 
-export function emitNotificationsUpdated(): void {
+export type NotificationsSyncSource = 'bell' | 'center';
+
+export function emitNotificationsUpdated(source?: NotificationsSyncSource): void {
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(NOTIFICATIONS_UPDATED_EVENT));
+    window.dispatchEvent(
+      new CustomEvent<{ source?: NotificationsSyncSource }>(NOTIFICATIONS_UPDATED_EVENT, {
+        detail: { source },
+      }),
+    );
   }
 }
 

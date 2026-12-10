@@ -35,6 +35,7 @@ import {
   emitNotificationsUpdated,
   NOTIFICATIONS_UPDATED_EVENT,
   notificationsApi,
+  NotificationsSyncSource,
 } from '@/lib/api/notifications';
 import { NotificationType } from '@/types/enums';
 import {
@@ -133,7 +134,9 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
   }, [initialData, loadNotifications]);
 
   React.useEffect(() => {
-    const handleSync = () => {
+    const handleSync = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: NotificationsSyncSource }>).detail;
+      if (detail?.source === 'center') return;
       void loadNotifications(readFilter, typeFilter, page, sortBy, sortOrder);
     };
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, handleSync);
@@ -162,7 +165,7 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
         }));
       }
 
-      emitNotificationsUpdated();
+      emitNotificationsUpdated('center');
       if (!silentToast) {
         toast({
           variant: 'success',
@@ -186,7 +189,7 @@ export function NotificationsCenter({ initialData }: NotificationsCenterProps) {
     setMarkingAll(true);
     try {
       const res = await notificationsApi.markAllAsRead();
-      emitNotificationsUpdated();
+      emitNotificationsUpdated('center');
       toast({
         variant: 'success',
         title: 'All notifications marked as read',
