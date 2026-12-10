@@ -206,18 +206,42 @@ export function HotelProfileEditor({
       return;
     }
     setBusy("policies");
-    const body = {
-      ...policies,
-      termsText: policies.termsText?.trim() ?? "",
+    const body: ProfilePolicies = {
+      checkInTime: policies.checkInTime,
+      checkOutTime: policies.checkOutTime,
+      allowCancellation: Boolean(policies.allowCancellation),
       cancellationTiers: tiers.map((tier) => ({
         daysBeforeCheckIn: Number(tier.days),
         refundPercentage: Number(tier.refund),
       })),
+      childrenAllowed: Boolean(policies.childrenAllowed),
+      petsAllowed: Boolean(policies.petsAllowed),
+      smokingAllowed: Boolean(policies.smokingAllowed),
+      termsText: policies.termsText?.trim() ?? "",
+      ...(typeof policies.freeCancellationDaysBeforeCheckIn === "number"
+        ? {
+            freeCancellationDaysBeforeCheckIn:
+              policies.freeCancellationDaysBeforeCheckIn,
+          }
+        : {}),
+      ...(typeof policies.cancellationFeePercentage === "number"
+        ? { cancellationFeePercentage: policies.cancellationFeePercentage }
+        : {}),
+      ...(typeof policies.noShowFeePercentage === "number"
+        ? { noShowFeePercentage: policies.noShowFeePercentage }
+        : {}),
     };
     try {
       const updated = await api.policies(hotel._id, body);
       setHotel(updated);
       setPolicies(updated.policies);
+      setTiers(
+        updated.policies.cancellationTiers.map((tier) => ({
+          key: `synced-${nextTier.current++}`,
+          days: String(tier.daysBeforeCheckIn),
+          refund: String(tier.refundPercentage),
+        })),
+      );
       toast({ title: "Hotel policies saved", variant: "success" });
     } catch (err) {
       setError(getErrorMessage(err, "Unable to save hotel policies."));
@@ -472,36 +496,46 @@ export function HotelProfileEditor({
           />
         )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {hotel.images.map((photo, index) => (
-            <div
-              key={photo.filename}
-              className="overflow-hidden rounded-xl border border-border"
-            >
-              <div className="relative h-44 bg-surface-muted">
-                <Image
-                  src={resolveAssetUrl(photo.url)!}
-                  alt={`Hotel photo ${index + 1}`}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover"
-                />
+          {hotel.images.map((photo, index) => {
+            const src = resolveAssetUrl(photo.url);
+            return (
+              <div
+                key={photo.filename}
+                className="overflow-hidden rounded-xl border border-border"
+              >
+                <div className="relative flex h-44 items-center justify-center bg-surface-muted text-primary">
+                  {src ? (
+                    <Image
+                      src={src}
+                      alt={`Hotel photo ${index + 1}`}
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Building2
+                      className="h-10 w-10 opacity-40"
+                      aria-label={`Hotel photo ${index + 1} unavailable`}
+                    />
+                  )}
+                </div>
+                <div className="flex items-center justify-between p-3">
+                  <span className="text-xs text-text-muted">
+                    Photo {index + 1}
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    disabled={Boolean(busy)}
+                    onClick={() => setRemoveImage(photo)}
+                    aria-label={`Remove photo ${index + 1}`}
+                  >
+                    Remove
+                  </Button>
+                </div>
               </div>
-              <div className="flex items-center justify-between p-3">
-                <span className="text-xs text-text-muted">
-                  Photo {index + 1}
-                </span>
-                <Button
-                  size="sm"
-                  variant="danger"
-                  disabled={Boolean(busy)}
-                  onClick={() => setRemoveImage(photo)}
-                  aria-label={`Remove photo ${index + 1}`}
-                >
-                  Remove
-                </Button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <form onSubmit={upload}>
           <fieldset
