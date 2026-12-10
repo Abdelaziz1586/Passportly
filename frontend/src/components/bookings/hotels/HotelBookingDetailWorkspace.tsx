@@ -201,7 +201,10 @@ export function HotelBookingDetailWorkspace({ bookingId }: HotelBookingDetailWor
   }
 
   const isPendingPayment = booking.status === BookingStatus.PENDING_PAYMENT;
-  const isCompleted = booking.status === BookingStatus.COMPLETED;
+  const canReview =
+    booking.status === BookingStatus.COMPLETED ||
+    (booking.status === BookingStatus.CONFIRMED &&
+      new Date(booking.checkOutDate).getTime() <= Date.now());
   const canCancel =
     booking.status === BookingStatus.CONFIRMED &&
     new Date(booking.checkInDate).getTime() > Date.now();
@@ -241,7 +244,7 @@ export function HotelBookingDetailWorkspace({ bookingId }: HotelBookingDetailWor
               </Button>
             </Link>
           )}
-          {isCompleted && (
+          {canReview && (
             <Link href={reviewHref}>
               <Button variant="accent">
                 <Star className="h-4 w-4" />
@@ -264,7 +267,7 @@ export function HotelBookingDetailWorkspace({ bookingId }: HotelBookingDetailWor
         />
       )}
 
-      {isCompleted && (
+      {canReview && (
         <Alert variant="success" title="Stay completed — share your feedback!">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p>Help fellow travelers by rating your stay at {booking.hotelName || 'this hotel'}.</p>

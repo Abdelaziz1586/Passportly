@@ -217,7 +217,10 @@ export function MyHotelBookingsList() {
         <div className="space-y-4">
           {bookings.map((booking) => {
             const isPendingPayment = booking.status === BookingStatus.PENDING_PAYMENT;
-            const isCompleted = booking.status === BookingStatus.COMPLETED;
+            const canReview =
+              booking.status === BookingStatus.COMPLETED ||
+              (booking.status === BookingStatus.CONFIRMED &&
+                new Date(booking.checkOutDate).getTime() <= Date.now());
             const reviewHref = `/hotels/${encodeURIComponent(booking.hotelId)}/review?bookingId=${encodeURIComponent(booking.id)}`;
 
             return (
@@ -290,7 +293,7 @@ export function MyHotelBookingsList() {
                       </Button>
                     </Link>
                   )}
-                  {isCompleted && (
+                  {canReview && (
                     <Link href={reviewHref}>
                       <Button variant="accent" size="sm">
                         <Star className="h-4 w-4" />
