@@ -732,3 +732,235 @@ export async function cancelHotelBooking(
     body: payload,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Bonus: Flight Seat Map & Change Flight (FLT-27, FLT-28)
+// ---------------------------------------------------------------------------
+
+export interface SeatMapPassengerSeat {
+  passengerId: string;
+  seat: string;
+}
+
+export interface SeatMapLeg {
+  legIndex: number;
+  flightId: string;
+  flightNumber: string;
+  cabinClass: CabinClass;
+  seatLetters: string[];
+  firstRow: number;
+  lastRow: number;
+  totalSeats: number;
+  takenSeats: string[];
+  yourSeats: SeatMapPassengerSeat[];
+  selectable: boolean;
+}
+
+export interface SeatMapResponse {
+  bookingId: string;
+  bookingReference: string;
+  legs: SeatMapLeg[];
+}
+
+export interface SelectSeatInput {
+  passengerId: string;
+  seat: string;
+  legIndex?: number;
+}
+
+export interface SeatSelectionResponse {
+  bookingId: string;
+  bookingReference: string;
+  legIndex: number;
+  flightId: string;
+  cabinClass: CabinClass;
+  passengerId: string;
+  seat: string;
+  previousSeat: string | null;
+  legSeats: string[];
+}
+
+export interface ChangedLegInput {
+  legIndex: number;
+  flightId: string;
+}
+
+export interface ChangeLegSide {
+  flightId: string;
+  flightNumber: string;
+  departureTime: string;
+  arrivalTime: string;
+}
+
+export interface ChangeLegQuote {
+  legIndex: number;
+  cabinClass: CabinClass;
+  from: ChangeLegSide;
+  to: ChangeLegSide;
+  newFare: number;
+  newAirline: string;
+  newCancellationTiers: AirlineCancellationTier[];
+  newExtraBagFee: number;
+}
+
+export interface ChangeQuoteResponse {
+  bookingId: string;
+  bookingReference: string;
+  currency: string;
+  currentTotal: number;
+  newTotal: number;
+  difference: number;
+  outcome: 'PAY_DIFFERENCE' | 'REFUND_DIFFERENCE' | 'NO_DIFFERENCE';
+  legs: ChangeLegQuote[];
+}
+
+export interface ChangePaymentPayload {
+  paymentId: string;
+  clientSecret: string;
+  stripePaymentIntentId: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  expiresAt: string;
+}
+
+export interface ChangeFlightResponse extends ChangeQuoteResponse {
+  changeId: string;
+  changeStatus: 'APPLIED' | 'PENDING_PAYMENT';
+  bookingStatus: BookingStatus;
+  payment: ChangePaymentPayload | null;
+  refund: {
+    id: string;
+    status: RefundStatus;
+    amount: number;
+    currency: string;
+  } | null;
+}
+
+export interface ReplacementFlightCandidate {
+  id: string;
+  flightNumber: string;
+  airlineName: string;
+  departureTime: string;
+  arrivalTime: string;
+  price: number | null;
+  currency: string;
+}
+
+export async function getFlightSeatMap(bookingId: string): Promise<SeatMapResponse> {
+  return apiFetch<SeatMapResponse>(`/flight-bookings/${encodeURIComponent(bookingId)}/seat-map`);
+}
+
+export async function selectFlightSeat(
+  bookingId: string,
+  payload: SelectSeatInput,
+): Promise<SeatSelectionResponse> {
+  return apiFetch<SeatSelectionResponse>(`/flight-bookings/${encodeURIComponent(bookingId)}/seat`, {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function previewFlightChange(
+  bookingId: string,
+  legs: ChangedLegInput[],
+): Promise<ChangeQuoteResponse> {
+  return apiFetch<ChangeQuoteResponse>(
+    `/flight-bookings/${encodeURIComponent(bookingId)}/change-flight-preview`,
+    {
+      method: 'POST',
+      body: { legs },
+    },
+  );
+}
+
+export async function confirmFlightChange(
+  bookingId: string,
+  payload: {
+    legs: ChangedLegInput[];
+    acceptPolicies: true;
+    expectedDifference?: number;
+  },
+): Promise<ChangeFlightResponse> {
+  return apiFetch<ChangeFlightResponse>(
+    `/flight-bookings/${encodeURIComponent(bookingId)}/change-flight`,
+    {
+      method: 'PATCH',
+      body: payload,
+    },
+  );
+}
+
+export async function searchReplacementFlights(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  cabinClass?: CabinClass;
+  adults?: number;
+  children?: number;
+  infants?: number;
+}): Promise<ReplacementFlightCandidate[]> {
+  const raw = await apiFetch<Record<string, unknown>>('/flights/search', {
+    query: {
+      origin: params.origin,
+      destination: params.destination,
+      departureDate: params.departureDate,
+      cabinClass: params.cabinClass,
+      adults: params.adults ?? 1,
+      children: params.children ?? 0,
+      infants: params.infants ?? 0,
+      limit: 20,
+    },
+  });
+
+  const list = Array.isArray(raw.outbound)
+    ? raw.outbound
+    : Array.isArray(raw.data)
+      ? raw.data
+      : [];
+
+  return list
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const obj = item as Record<string, unknown>;
+      const id = String(obj.id ?? obj._id ?? '');
+      if (!id) return null;
+      const airlineObj =
+        obj.airline && typeof obj.airline === 'object'
+          ? (obj.airline as Record<string, unknown>)
+          : null;
+      const depObj =
+        obj.departureTime && typeof obj.departureTime === 'object'
+          ? (obj.departureTime as Record<string, unknown>)
+          : null;
+      const arrObj =
+        obj.arrivalTime && typeof obj.arrivalTime === 'object'
+          ? (obj.arrivalTime as Record<string, unknown>)
+          : null;
+      const cabins = Array.isArray(obj.cabins) ? obj.cabins : [];
+      const matchingCabin = cabins.find(
+        (c) =>
+          c &&
+          typeof c === 'object' &&
+          (c as Record<string, unknown>).cabinClass === params.cabinClass,
+      ) as Record<string, unknown> | undefined;
+      const fallbackCabin = cabins[0] as Record<string, unknown> | undefined;
+      const chosenCabin = matchingCabin || fallbackCabin;
+
+      return {
+        id,
+        flightNumber: String(obj.flightNumber ?? 'Flight'),
+        airlineName: String(airlineObj?.name ?? 'Airline'),
+        departureTime: String(depObj?.local ?? depObj?.utc ?? obj.departureTime ?? ''),
+        arrivalTime: String(arrObj?.local ?? arrObj?.utc ?? obj.arrivalTime ?? ''),
+        price:
+          typeof chosenCabin?.basePrice === 'number'
+            ? chosenCabin.basePrice
+            : typeof obj.price === 'number'
+              ? obj.price
+              : null,
+        currency: String(chosenCabin?.currency ?? obj.currency ?? 'USD'),
+      };
+    })
+    .filter((x): x is ReplacementFlightCandidate => x !== null);
+}
