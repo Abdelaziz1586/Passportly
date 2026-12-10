@@ -804,6 +804,19 @@ Provide per-room nightly status, remaining inventory and prices. A separate assi
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-20 (#150), HTL-01, HTL-09, HTL-10, GEN-08
+
+Prompt:
+Implement the assigned-hotel profile, validated image uploads/removal, and check-in/out plus cancellation policy forms.
+
+How the output was used:
+Implemented an authenticated, assignment-scoped SSR page with shared UI forms, JPG/PNG and size/count validation, confirmed image removal, and cancellation tier validation. Verified frontend lint/typecheck/build and fixture-backed browser interactions.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
