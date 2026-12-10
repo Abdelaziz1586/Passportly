@@ -1929,3 +1929,16 @@ Implement #153 [M2-23] Flight Booking Checkout Flow (/bookings/flights/new) read
 How the output was used:
 Built frontend/src/lib/api/bookings.ts (flight detail and flight booking API client + formatters), HoldCountdown.tsx, PassengerFormCard.tsx, FlightCheckoutWorkspace.tsx, and the Dynamic SSR RequireAuth-protected page at frontend/src/app/bookings/flights/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-24 (#154, HTL-16, HTL-18 — Hotel Multi-Room Booking Checkout Flow)
+
+Prompt:
+Implement #154 [M2-24] Hotel Multi-Room Booking Checkout Flow (/bookings/hotels/new) reading ?hotelId, ?checkIn, ?checkOut, and ?rooms, supporting multi-room occupancy & guest contact entry, placing atomic multi-room holds via POST /api/hotel-bookings, displaying the live holdExpiresAt countdown, and routing to /bookings/hotel/[id]/pay.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with hotel checkout detail/booking endpoints, created HotelCheckoutWorkspace.tsx (supporting multi-room configuration, children ages, atomic 409 error handling, hold summary + countdown), and added the Dynamic SSR RequireAuth-protected route at frontend/src/app/bookings/hotels/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
