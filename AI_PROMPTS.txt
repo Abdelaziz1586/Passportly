@@ -1994,3 +1994,16 @@ Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-16 (#146, FLT-29 — Airline Moderator Flight Bookings List & Passenger Manifest Export)
+
+Prompt:
+Implement #146 [M2-16] Airline Moderator Flight Bookings List & Passenger Manifest Export (/moderator/airline/flights/[id]/bookings) using Dynamic SSR + Client Export integrating GET /api/flights/:id/bookings and GET /api/flights/:id/passengers/export (CSV download + JSON preview), scoped to AIRLINE_MODERATOR's assigned airline with loading/error/empty states.
+
+How the output was used:
+Created frontend/src/lib/api/airline-flight-bookings.ts (bookings list, JSON manifest preview, and authenticated CSV blob download helpers), FlightBookingsWorkspace.tsx (cabin availability cards, status-filtered bookings list, pagination, CSV/JSON manifest export & table preview), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/flights/[id]/bookings/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
