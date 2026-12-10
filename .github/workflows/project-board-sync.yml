@@ -14,6 +14,7 @@ on:
       - develop
     types:
       - opened
+      - edited
       - reopened
       - ready_for_review
       - converted_to_draft
@@ -58,6 +59,32 @@ jobs:
             const repoName = context.repo.repo;
             const eventName = context.eventName;
             const action = context.payload.action;
+
+            async function graphqlWithRetry(query, variables, maxAttempts = 5) {
+              let lastErr;
+              for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+                try {
+                  return await github.graphql(query, variables);
+                } catch (err) {
+                  lastErr = err;
+                  const msg = String(err?.message || err || '');
+                  const status = Number(err?.status || 0);
+                  const isTransient =
+                    status >= 500 ||
+                    status === 429 ||
+                    /Something went wrong while executing your query|ECONNRESET|ETIMEDOUT|socket hang up|502|503|504/i.test(msg);
+                  if (!isTransient || attempt === maxAttempts) {
+                    throw err;
+                  }
+                  const delayMs = 2000 * Math.pow(2, attempt - 1);
+                  core.warning(
+                    `Transient GraphQL error on attempt ${attempt}/${maxAttempts} (${msg}); retrying in ${delayMs}ms...`
+                  );
+                  await new Promise((resolve) => setTimeout(resolve, delayMs));
+                }
+              }
+              throw lastErr;
+            }
 
             function extractFromBranch(branchName) {
               const numbers = new Set();
@@ -148,14 +175,20 @@ jobs:
                   }
                 }
               `;
-              const prRefRes = await github.graphql(prRefQuery, {
-                owner: repoOwner,
-                repo: repoName,
-                prNumber: pr.number,
-              });
-              const linkedNodes = prRefRes.repository?.pullRequest?.closingIssuesReferences?.nodes || [];
-              for (const node of linkedNodes) {
-                candidateNumbers.add(node.number);
+              try {
+                const prRefRes = await graphqlWithRetry(prRefQuery, {
+                  owner: repoOwner,
+                  repo: repoName,
+                  prNumber: pr.number,
+                });
+                const linkedNodes = prRefRes.repository?.pullRequest?.closingIssuesReferences?.nodes || [];
+                for (const node of linkedNodes) {
+                  candidateNumbers.add(node.number);
+                }
+              } catch (err) {
+                core.warning(
+                  `Could not query closingIssuesReferences for PR #${pr.number} (${err.message}); falling back to title/body/branch parsing.`
+                );
               }
 
               for (const src of [
@@ -168,6 +201,12 @@ jobs:
               }
 
               if (action === 'opened' || action === 'reopened' || action === 'ready_for_review') {
+                transition = pr.draft ? 'TO_DOING' : 'TO_UNDER_REVIEW';
+              } else if (action === 'edited') {
+                if (pr.state !== 'open') {
+                  core.info(`PR #${pr.number} edited while state is '${pr.state}'; skipping.`);
+                  return;
+                }
                 transition = pr.draft ? 'TO_DOING' : 'TO_UNDER_REVIEW';
               } else if (action === 'converted_to_draft') {
                 transition = 'BACK_TO_DOING_FROM_REVIEW';
@@ -246,7 +285,7 @@ jobs:
                 }
               }
             `;
-            const projectRes = await github.graphql(projectQuery, {
+            const projectRes = await graphqlWithRetry(projectQuery, {
               owner: projectOwner,
               number: projectNumber,
             });
@@ -315,7 +354,7 @@ jobs:
             }
 
             for (const issue of issuesToUpdate) {
-              const addRes = await github.graphql(addItemMutation, {
+              const addRes = await graphqlWithRetry(addItemMutation, {
                 projectId: project.id,
                 contentId: issue.nodeId,
               });
@@ -335,7 +374,7 @@ jobs:
                 throw new Error(`Status option '${nextStatus}' not found on Project #${projectNumber}.`);
               }
 
-              await github.graphql(updateStatusMutation, {
+              await graphqlWithRetry(updateStatusMutation, {
                 projectId: project.id,
                 itemId: item.id,
                 fieldId: statusField.id,
