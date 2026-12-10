@@ -1994,3 +1994,16 @@ Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-15 (#145, FLT-03, FLT-04, FLT-05, FLT-06 — Airline Moderator Flights & Cabin Inventory Management)
+
+Prompt:
+Implement #145 [M2-15] Airline Moderator Flights & Cabin Inventory Management (/moderator/airline/flights) using Dynamic SSR + Client Modals integrating POST /api/flights, GET /api/flights/:id, PATCH /api/flights/:id, POST /api/flights/:id/cancel, POST /api/flights/:id/cabins, and PATCH /api/flights/:id/cabins/:cabinId (plus GET /api/airlines/:id/flights listing endpoint), with explicit confirmation modal warning about passenger notifications on cancellation.
+
+How the output was used:
+Added GET /api/airlines/:id/flights (AirlineFlightsQuery, AirlinesController.listAirlineFlights, FlightsService.listAirlineFlights with moderator ownership enforcement and full cabin inventory counts), unit tests in backend/src/modules/flights/airline-flights.spec.ts, API docs in docs/api/airline-flight-management.md, frontend/src/lib/api/airline-flights.ts, AirlineFlightsWorkspace.tsx (create/edit flight modals with airport-local datetime inputs, cabin inventory editor/creator, explicit cancellation confirmation modal with reason + checkbox warning), and Dynamic SSR routes under frontend/src/app/moderator/airline/flights/. Verified backend lint/build/tests and frontend lint/typecheck/build.
+================================================
