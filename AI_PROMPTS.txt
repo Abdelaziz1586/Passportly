@@ -1942,3 +1942,16 @@ Implement #154 [M2-24] Hotel Multi-Room Booking Checkout Flow (/bookings/hotels/
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with hotel checkout detail/booking endpoints, created HotelCheckoutWorkspace.tsx (supporting multi-room configuration, children ages, atomic 409 error handling, hold summary + countdown), and added the Dynamic SSR RequireAuth-protected route at frontend/src/app/bookings/hotels/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-25 (#155, PAY-01, PAY-02 — Policy Acceptance & Stripe Test-Mode Payment Flow)
+
+Prompt:
+Implement #155 [M2-25] Policy Acceptance & Stripe Test-Mode Payment Flow (/bookings/[type]/[id]/pay) integrating GET/POST policies, POST /api/payments, POST /api/payments/:id/retry, and GET /api/payments/:id with Stripe Elements (never storing raw card data) and clean retry, failure, and expiry states.
+
+How the output was used:
+Installed @stripe/stripe-js and @stripe/react-stripe-js, created frontend/src/lib/api/payments.ts, PolicySnapshotViewer.tsx, StripeCheckoutForm.tsx, BookingPaymentWorkspace.tsx (explicit policy acceptance gate, live hold countdown, Stripe PaymentElement confirmation, webhook status polling, retry handling), and the Dynamic SSR RequireAuth route at frontend/src/app/bookings/[type]/[id]/pay/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
