@@ -1713,3 +1713,17 @@ Implement #167 [M2-37] Public Author Profile Page at frontend/src/app/blog/autho
 How the output was used:
 Created AuthorProfileView under frontend/src/components/blog/author/ (with author avatar/bio summary, sort controls, pagination, and loading/error/empty states) and ISR route frontend/src/app/blog/authors/[id]/page.tsx (revalidate = 60, generateMetadata, notFound on 404/400) + loading skeleton. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-38 (#168, BLG-03, BLG-04 — My Blog Posts & Drafts Management)
+
+Prompt:
+Implement #168 [M2-38] My Blog Posts & Drafts Management at frontend/src/app/blog/mine/page.tsx and frontend/src/components/blog/mine/ separating Draft vs Published posts with publish/unpublish actions, edit links, and ConfirmDialog before deletion.
+
+How the output was used:
+Built MyBlogPostsWorkspace under frontend/src/components/blog/mine/ (status tabs separating Drafts and Published, sort controls, quick Publish/Unpublish via PATCH /api/posts/:id, ConfirmDialog-guarded DELETE /api/posts/:id, and loading/error/empty states) and Dynamic SSR RequireAuth-protected route frontend/src/app/blog/mine/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
