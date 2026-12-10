@@ -93,7 +93,8 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
   const [deleteImageTarget, setDeleteImageTarget] = React.useState<BlogMediaItem | null>(null);
   const [deletingImage, setDeletingImage] = React.useState(false);
 
-  const [saving, setSaving] = React.useState(false);
+  const [savingTarget, setSavingTarget] = React.useState<PostStatus | null>(null);
+  const saving = savingTarget !== null;
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [authorMismatch, setAuthorMismatch] = React.useState(false);
 
@@ -303,7 +304,7 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
       return;
     }
 
-    setSaving(true);
+    setSavingTarget(targetStatus);
     try {
       if (mode === 'create') {
         const created = await blogApi.createPost({
@@ -360,15 +361,19 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
     } catch (err) {
       setSubmitError(getErrorMessage(err, 'Unable to save blog post.'));
     } finally {
-      setSaving(false);
+      setSavingTarget(null);
     }
   };
+
+  const isAuthorMismatch =
+    authorMismatch ||
+    Boolean(mode === 'edit' && user && initialPost && getAuthorId(initialPost.author) !== user.id);
 
   if (loadingPost) {
     return <PageLoading message="Loading blog post editor..." />;
   }
 
-  if (authorMismatch) {
+  if (isAuthorMismatch) {
     return (
       <div className="mx-auto max-w-3xl space-y-4">
         <ErrorBanner
@@ -676,7 +681,7 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
           <Button
             type="button"
             variant="secondary"
-            isLoading={saving && status === PostStatus.DRAFT}
+            isLoading={savingTarget === PostStatus.DRAFT}
             disabled={saving}
             onClick={() => void handleSubmit(PostStatus.DRAFT)}
           >
@@ -686,7 +691,7 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
           <Button
             type="button"
             variant="primary"
-            isLoading={saving && status === PostStatus.PUBLISHED}
+            isLoading={savingTarget === PostStatus.PUBLISHED}
             disabled={saving}
             onClick={() => void handleSubmit(PostStatus.PUBLISHED)}
           >
