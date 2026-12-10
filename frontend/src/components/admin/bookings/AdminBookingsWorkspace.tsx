@@ -78,12 +78,14 @@ export function AdminBookingsWorkspace({
   initialUserId = '',
 }: AdminBookingsWorkspaceProps) {
   const searchParams = useSearchParams();
-  const urlUserId = searchParams.get('userId') ?? initialUserId;
+  const rawUrlUserId = searchParams.get('userId') ?? initialUserId;
+  const validUrlUserId =
+    rawUrlUserId && OBJECT_ID_REGEX.test(rawUrlUserId.trim()) ? rawUrlUserId.trim() : '';
 
   const [typeTab, setTypeTab] = React.useState<TypeTab>('ALL');
   const [statusFilter, setStatusFilter] = React.useState<'' | BookingStatus>('');
-  const [userIdInput, setUserIdInput] = React.useState(urlUserId);
-  const [appliedUserId, setAppliedUserId] = React.useState(urlUserId);
+  const [userIdInput, setUserIdInput] = React.useState(validUrlUserId);
+  const [appliedUserId, setAppliedUserId] = React.useState(validUrlUserId);
   const [fromDate, setFromDate] = React.useState('');
   const [toDate, setToDate] = React.useState('');
   const [sortBy, setSortBy] = React.useState<AdminBookingSortBy>('createdAt');
@@ -156,7 +158,7 @@ export function AdminBookingsWorkspace({
       void loadBookings({
         nextType: 'ALL',
         nextStatus: '',
-        nextUserId: urlUserId,
+        nextUserId: validUrlUserId,
         nextFrom: '',
         nextTo: '',
         nextPage: 1,
@@ -164,7 +166,7 @@ export function AdminBookingsWorkspace({
         nextSortOrder: 'desc',
       });
     }
-  }, [initialData, urlUserId, loadBookings]);
+  }, [initialData, validUrlUserId, loadBookings]);
 
   const handleApplyFilters = (e: React.FormEvent) => {
     e.preventDefault();
