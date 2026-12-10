@@ -664,6 +664,19 @@ Admin-only creation with seeded city/country matching, derived location metadata
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-17 (#147), HTL-11, HTL-12
+
+Prompt:
+Implement public hotel search with dynamic SSR, destination/date/party validation, filters, sorting, pagination, and preserved hotel-details query parameters.
+
+How the output was used:
+Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states. Combined browser verification later exposed early input loss during hydration in the public search and details forms. Added mounted fieldset gates and functional date updates in a focused follow-up after the original feature PRs were merged.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -675,6 +688,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Public active-hotel search with complete-stay availability, combined capacity across requested rooms, inclusive nightly price/rating/amenity/star filters, sorting and pagination. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-18 (#148), HTL-02, HTL-08, HTL-15, HTL-24
+
+Prompt:
+Implement public hotel details, full-stay room availability, multi-room guest allocation, review pagination, and URL-only hotel checkout handoff.
+
+How the output was used:
+Implemented the independent hotel detail route and scoped client selector with server-rendered hotel/reviews, UTC stay validation, live availability, policies, and checkout query serialization. Verified shared theme, lint, typecheck, production build, and browser workflows against isolated API fixtures.
 ================================================
 
 ================================================
@@ -762,6 +788,19 @@ Return paginated free rooms with minimum remaining units, nightly prices, averag
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-21 (#151), HTL-03, HTL-04, HTL-05, HTL-06, HTL-08
+
+Prompt:
+Implement assigned-hotel room creation/editing/confirmed deletion and a UTC nightly management calendar with initialization, pricing, inventory, and blocked date editing.
+
+How the output was used:
+Implemented independent protected room and availability routes using scoped APIs and shared primitives. Preserved server ownership/concurrency checks and verified frontend lint/typecheck/build plus fixture-backed room and calendar browser flows.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -804,6 +843,19 @@ Provide per-room nightly status, remaining inventory and prices. A separate assi
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-20 (#150), HTL-01, HTL-09, HTL-10, GEN-08
+
+Prompt:
+Implement the assigned-hotel profile, validated image uploads/removal, and check-in/out plus cancellation policy forms.
+
+How the output was used:
+Implemented an authenticated, assignment-scoped SSR page with shared UI forms, JPG/PNG and size/count validation, confirmed image removal, and cancellation tier validation. Verified frontend lint/typecheck/build and fixture-backed browser interactions.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -815,6 +867,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Validate 24-hour times, unique nonnegative cancellation thresholds, refund percentages and house rules; preserve existing booking policy snapshots. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-22 (#152), HTL-22
+
+Prompt:
+Implement the assigned-hotel reservations table with stay/room information, actual booking and payment statuses, filters and pagination.
+
+How the output was used:
+Implemented the independently scoped dynamic SSR reservations workspace and minimal payment-status projection without exposing payment secrets. Verified frontend lint/typecheck/build, backend checks, and fixture-backed filtering/pagination/authorization browser flows.
 ================================================
 
 ================================================
@@ -843,6 +908,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Newest-first paginated reviews include current visible-review counts, average and rating breakdown; sanitize author/reply fields and label deactivated authors Deleted user. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-19 (#149), HTL-23, HTL-24, HTL-26
+
+Prompt:
+Implement completed-stay review creation, reloadable editing/deletion and assigned-moderator replies, keeping public review identities private.
+
+How the output was used:
+Added the scoped review workspace and a booking-owner review read endpoint rather than deriving ownership from public display names. Reviewed authorization and input limits; verified frontend lint/typecheck/build, backend checks, and isolated browser flows.
 ================================================
 
 ================================================
@@ -1670,6 +1748,173 @@ Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-passw
 
 How the output was used:
 Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-35 (#165, BLG-02, BLG-08, BLG-09 — Public Blog Listing, Search & Tag Pages)
+
+Prompt:
+Implement #165 [M2-35] Public Blog Listing, Search & Tag Pages (frontend/src/app/blog/page.tsx, frontend/src/app/blog/tags/[tag]/page.tsx, frontend/src/lib/api/blog.ts) using Dynamic SSR + SEO metadata, keyword search, tag filtering, sorting, pagination, loading/error/empty states, and semantic Passportly theme tokens.
+
+How the output was used:
+Created frontend/src/types/blog.ts and frontend/src/lib/api/blog.ts typed blog API & SSR wrappers, built BlogPostCard, BlogListControls, and BlogListingView under frontend/src/components/blog/listing/, and implemented Dynamic SSR routes with SEO metadata and loading skeletons at /blog and /blog/tags/[tag]. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-36 (#166, BLG-02, BLG-05, BLG-06, BLG-07 — Published Blog Post Detail + Likes & Comments)
+
+Prompt:
+Implement #166 [M2-36] Published Blog Post Detail (ISR/Static) + Likes & Comments (Client) at frontend/src/app/blog/[id]/page.tsx and frontend/src/components/blog/interactions/ with LikeButton, CommentsSection (create/edit/delete with confirmation modal), ReportContentSlot integration, and SEO metadata.
+
+How the output was used:
+Built ISR-rendered blog post detail page (/blog/[id], revalidate = 60, generateMetadata, notFound on 404/400), PostGallery lightbox, LikeButton (POST/DELETE /api/posts/:id/like with 409 conflict sync), and CommentsSection (POST /api/posts/:id/comments, PATCH /api/comments/:id, DELETE /api/comments/:id behind ConfirmDialog, and ReportContentSlot for post/comments). Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-37 (#167, BLG-12 — Public Author Profile Page)
+
+Prompt:
+Implement #167 [M2-37] Public Author Profile Page at frontend/src/app/blog/authors/[id]/page.tsx and frontend/src/components/blog/author/ with ISR/Static rendering, SEO metadata, author bio, and paginated published posts linking to /blog/[id].
+
+How the output was used:
+Created AuthorProfileView under frontend/src/components/blog/author/ (with author avatar/bio summary, sort controls, pagination, and loading/error/empty states) and ISR route frontend/src/app/blog/authors/[id]/page.tsx (revalidate = 60, generateMetadata, notFound on 404/400) + loading skeleton. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-38 (#168, BLG-03, BLG-04 — My Blog Posts & Drafts Management)
+
+Prompt:
+Implement #168 [M2-38] My Blog Posts & Drafts Management at frontend/src/app/blog/mine/page.tsx and frontend/src/components/blog/mine/ separating Draft vs Published posts with publish/unpublish actions, edit links, and ConfirmDialog before deletion.
+
+How the output was used:
+Built MyBlogPostsWorkspace under frontend/src/components/blog/mine/ (status tabs separating Drafts and Published, sort controls, quick Publish/Unpublish via PATCH /api/posts/:id, ConfirmDialog-guarded DELETE /api/posts/:id, and loading/error/empty states) and Dynamic SSR RequireAuth-protected route frontend/src/app/blog/mine/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-39 (#169, BLG-01, BLG-04, BLG-08, BLG-10, GEN-08 — Blog Post Editor)
+
+Prompt:
+Implement #169 [M2-39] Blog Post Editor (Draft/Published, Tags & Validated Image Upload) at frontend/src/app/blog/new/page.tsx, frontend/src/app/blog/[id]/edit/page.tsx, and frontend/src/components/blog/editor/ with Draft/Published toggle, tag management, and validated image upload/deletion.
+
+How the output was used:
+Built BlogPostEditor under frontend/src/components/blog/editor/ (title/excerpt/content validation aligned with CreatePostDto/UpdatePostDto, Draft/Published toggle, tag slug chip manager up to 20 tags, JPEG/PNG/GIF/WebP 5MB validated image upload/queuing and ConfirmDialog-guarded deletion) and Dynamic SSR RequireAuth-protected routes /blog/new and /blog/[id]/edit. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-40 (#170, BLG-13 Optional — Attach Itinerary to Blog Post)
+
+Prompt:
+Implement #170 [M2-40] [Bonus] Attach Itinerary to Blog Post inside Editor & Post Detail under frontend/src/components/blog/itinerary-attach/ linking attached public itineraries directly to /itineraries/public/[id] via PATCH /api/posts/:id/itinerary.
+
+How the output was used:
+Built AttachedItineraryCard (fetches GET /api/itineraries/public/:id, renders preview with loading/error states and links directly to /itineraries/public/[id]) and ItineraryAttachmentPanel (browses user and community public itineraries, attaches/detaches via PATCH /api/posts/:id/itinerary with ConfirmDialog on detach) under frontend/src/components/blog/itinerary-attach/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-06 (#136, GEN-11 — In-App Notifications Center & Navbar Bell Dropdown)
+
+Prompt:
+Implement #136 [M2-06] In-App Notifications Center & Navbar Bell Dropdown under frontend/src/app/notifications/, frontend/src/components/notifications/, frontend/src/lib/api/notifications.ts, and frontend/src/components/slots/NotificationBellSlot.tsx using GET /api/notifications, PATCH /api/notifications/:id/read, and PATCH /api/notifications/read-all with Dynamic SSR, semantic theme tokens, and target routing.
+
+How the output was used:
+Created types/notifications.ts, lib/api/notifications.ts, lib/api/notifications-server.ts, notification-utils.ts (target route resolver for bookings, flights, providers, reports, blog, itineraries, and profile), NotificationBell dropdown mounted via NotificationBellSlot, NotificationsCenter (unread/all tabs, type/sort filters, mark read & mark all read, pagination, loading/error/empty states), and Dynamic SSR RequireAuth-protected /notifications page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-07 (#137, GEN-09 — Reusable Content Reporting Modal & Button Component)
+
+Prompt:
+Implement #137 [M2-07] Reusable Content Reporting Modal & Button Component under frontend/src/components/reports/, frontend/src/lib/api/reports.ts, and frontend/src/components/slots/ReportContentSlot.tsx using POST /api/reports with preset/custom reasons, duplicate 409 handling, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/reports.ts, lib/api/reports.ts (omitting blank optional details so DTO validation passes), ReportContentModal.tsx (preset and custom reason selection, character counters, 409 conflict handling, loading/error states), ReportContentButton.tsx, and wired ReportContentSlot.tsx for blog posts, comments, reviews, and public itineraries. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-08 (#138, ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16 — Admin Dashboard, Accounts Management, Create Moderator & Password Reset)
+
+Prompt:
+Implement #138 [M2-08] Admin Dashboard, Accounts Management, Create Moderator & Password Reset under frontend/src/app/admin/page.tsx, frontend/src/app/admin/accounts/, frontend/src/app/admin/moderators/, and frontend/src/components/admin/ integrating GET /api/admin/accounts, POST /api/admin/moderators, PATCH /api/admin/accounts/:id/suspend, PATCH /api/admin/accounts/:id/reactivate, and POST /api/admin/users/:id/reset-password with Dynamic SSR, ADMIN guards, confirmation modals, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/admin-accounts.ts, lib/api/admin-accounts.ts, lib/api/admin-accounts-server.ts, AdminDashboard.tsx, AccountsWorkspace.tsx, SuspendAccountModal.tsx, ResetPasswordModal.tsx (with strong password validation/generation and ConfirmDialog), CreateModeratorForm.tsx (with provider discovery & verification), and Dynamic SSR ADMIN-guarded routes for /admin, /admin/accounts, and /admin/moderators. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-09 (#139, ACC-15 — Admin Provider Management)
+
+Prompt:
+Implement #139 [M2-09] Admin Provider Management under frontend/src/app/admin/providers/ and frontend/src/components/admin/providers/ integrating PATCH /api/admin/providers/:type/:id/deactivate, PATCH /api/admin/providers/:type/:id/reactivate, and provider lookup/search with Dynamic SSR, ADMIN guards, confirmation modals, and clear differentiation from moderator suspension.
+
+How the output was used:
+Created types/admin-providers.ts, lib/api/admin-providers.ts, lib/api/admin-providers-server.ts, ProvidersManagementWorkspace.tsx (directory auto-discovered from moderator assignments, audit logs, and bookings; direct ID inspection/control; live public hotel/flight search tabs; ConfirmDialog guards; and educational banner contrasting provider deactivation vs moderator suspension), and Dynamic SSR ADMIN-guarded /admin/providers page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-10 (#140, ACC-17 — Admin Platform Bookings Inspector)
+
+Prompt:
+Implement #140 [M2-10] Admin Platform Bookings Inspector under frontend/src/app/admin/bookings/ and frontend/src/components/admin/bookings/ integrating GET /api/admin/bookings with Dynamic SSR, ADMIN guards, booking type/status/user/date filtering, sorting, pagination, and detail inspection modal.
+
+How the output was used:
+Created types/admin-bookings.ts, lib/api/admin-bookings.ts, lib/api/admin-bookings-server.ts, AdminBookingsWorkspace.tsx (type tabs, status/userId/date-range filters, sort controls, pagination, loading/error/empty states), AdminBookingDetailModal.tsx (flight legs, hotel stay & room summary, cancellation/refund breakdown), and Dynamic SSR ADMIN-guarded /admin/bookings page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-11 (#141, GEN-07, GEN-09, GEN-10 — Admin Content Moderation Queue & Audit Logs Viewer)
+
+Prompt:
+Implement #141 [M2-11] Admin Content Moderation Queue & Audit Logs Viewer under frontend/src/app/admin/reports/ and frontend/src/app/admin/audit-logs/ integrating GET /api/admin/reports, PATCH /api/admin/reports/:id, DELETE /api/admin/content/:type/:id, and GET /api/admin/audit-logs with Dynamic SSR, ADMIN guards, confirmation modals, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/admin-moderation.ts, lib/api/admin-moderation.ts, lib/api/admin-moderation-server.ts, AdminReportsWorkspace.tsx, ResolveReportModal.tsx, DirectDeleteContentModal.tsx (ConfirmDialog-guarded dismissal, hiding, and cascading deletion), AuditLogsWorkspace.tsx, AuditLogDetailsModal.tsx (action, targetType, actor, and date-range filtering + JSON detail inspector), and Dynamic SSR ADMIN-guarded /admin/reports and /admin/audit-logs pages. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
 
 ================================================

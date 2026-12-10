@@ -211,6 +211,26 @@ export class HotelBookingsController {
   }
 
   @Roles(Role.REGISTERED_USER)
+  @Get('hotel-bookings/:id/review')
+  @ApiOperation({
+    summary: 'HTL-23: Get own booking review and stay eligibility',
+  })
+  @ApiOkResponse({
+    description:
+      'Private owner context with an existing review or null; no public identity expansion',
+  })
+  @ApiBadRequestResponse({ description: 'Invalid booking id' })
+  @ApiNotFoundResponse({
+    description: 'Booking not found or not owned by the traveler',
+  })
+  getBookingReview(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.reviews.getBookingReview(id, user);
+  }
+
+  @Roles(Role.REGISTERED_USER)
   @Post('hotel-bookings/:id/review')
   @ApiOperation({ summary: 'HTL-23: Submit review for completed hotel stay' })
   createReview(
