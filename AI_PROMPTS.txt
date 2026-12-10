@@ -1994,3 +1994,16 @@ Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]
 How the output was used:
 Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-14 (#144, FLT-01, FLT-04, FLT-08, FLT-09 — Airline Moderator Profile, Baggage & Cancellation Policies)
+
+Prompt:
+Implement #144 [M2-14] Airline Moderator Profile & Policies (/moderator/airline) using Dynamic SSR + Client Forms strictly scoped to assignedProviderId (AIRLINE_MODERATOR), integrating GET /api/airlines/:id, PATCH /api/airlines/:id (with JPG/PNG logo upload), PUT /api/airlines/:id/baggage-policy, and PUT /api/airlines/:id/cancellation-policy with ConfirmDialog and Passportly semantic theme tokens.
+
+How the output was used:
+Created frontend/src/lib/api/airline-profile.ts (strict JPG/PNG <= 5 MB logo validation, FormData/JSON profile update, baggage & cancellation policy API helpers), AirlineProfileEditor.tsx (airline identity & logo uploader, baggage policy form with seeded currency selector, dynamic cancellation refund tier editor with uniqueness validation and ConfirmDialog on empty tiers), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
