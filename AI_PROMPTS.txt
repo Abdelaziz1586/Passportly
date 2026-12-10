@@ -2007,3 +2007,16 @@ Implement #142 [M2-12] Public Flight Search (/flights) using Dynamic SSR + Clien
 How the output was used:
 Created frontend/src/lib/api/flights.ts (search query parsing, validation, party-fare currency guard, airport-local ISO time formatting, and handoff URL builders), AirportAutocomplete.tsx (GET /api/airports suggestions with IANA timezone display), FlightSearchView.tsx (one-way/round-trip search, filters, sorting, pagination, round-trip leg pairing), and Dynamic SSR page/loading routes under frontend/src/app/flights/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-13 (#143, FLT-17 — Public Flight Details, Cabin Availability & Policies View)
+
+Prompt:
+Implement #143 [M2-13] Public Flight Details (/flights/[id]) using Dynamic SSR integrating GET /api/flights/:id, displaying airport IANA timezones, cabin availability & baggage allowances, airline baggage/cancellation policy tiers, passenger count controls, and Book CTA handoff to /bookings/flights/new with query params.
+
+How the output was used:
+Created frontend/src/lib/api/flight-details.ts (response types, airport-local timestamp parsing, party fare estimation, and checkout URL builder), FlightDetailView.tsx (route timeline, cabin selector cards, baggage/cancellation policy cards, passenger adjuster, deactivated/non-scheduled guards), and Dynamic SSR page/loading routes under frontend/src/app/flights/[id]/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
