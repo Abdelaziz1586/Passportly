@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { ArrowRight, BedDouble, Building2, MapPin, Star } from "lucide-react";
+import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import {
   Alert,
   Badge,
@@ -25,6 +26,7 @@ import {
   type HotelReviewPage,
 } from "@/lib/api/hotel-details";
 import type { PaginatedResponse } from "@/types/api";
+import { ReportTargetType } from "@/types/enums";
 
 interface Props {
   hotel: HotelDetail;
@@ -42,8 +44,16 @@ interface Selection {
   adults: string;
   children: string;
 }
-const money = (value: number, currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).format(value);
+const money = (value: number, currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+    }).format(value);
+  } catch {
+    return `${currency} ${value.toFixed(2)}`;
+  }
+};
 const dateLabel = (value: string) =>
   new Date(value).toLocaleDateString("en", {
     month: "short",
@@ -187,21 +197,31 @@ export function HotelDetailView({
       </header>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {hotel.images.length ? (
-          hotel.images.map((photo, index) => (
-            <div
-              key={photo.url}
-              className="relative h-60 overflow-hidden rounded-xl bg-surface-muted"
-            >
-              <Image
-                src={resolveAssetUrl(photo.url)!}
-                alt={`${hotel.name} · photo ${index + 1}`}
-                fill
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover"
-                priority={index === 0}
-              />
-            </div>
-          ))
+          hotel.images.map((photo, index) => {
+            const src = resolveAssetUrl(photo.url);
+            return (
+              <div
+                key={photo.url}
+                className="relative flex h-60 items-center justify-center overflow-hidden rounded-xl bg-surface-muted text-primary"
+              >
+                {src ? (
+                  <Image
+                    src={src}
+                    alt={`${hotel.name} · photo ${index + 1}`}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover"
+                    priority={index === 0}
+                  />
+                ) : (
+                  <Building2
+                    className="h-12 w-12 opacity-40"
+                    aria-label="Hotel photo unavailable"
+                  />
+                )}
+              </div>
+            );
+          })
         ) : (
           <div className="flex h-48 items-center justify-center rounded-xl border border-border bg-primary-soft text-primary sm:col-span-2 lg:col-span-3">
             <Building2
@@ -581,11 +601,19 @@ export function HotelDetailView({
             )}
             {reviews.data.map((review) => (
               <Card key={review._id}>
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-semibold text-text">
                     {review.authorName}
                   </span>
-                  <Badge variant="accent">{review.rating} / 5</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="accent">{review.rating} / 5</Badge>
+                    <ReportContentSlot
+                      targetType={ReportTargetType.REVIEW}
+                      targetId={review._id}
+                      label="Report"
+                      targetTitle={review.title || hotel.name}
+                    />
+                  </div>
                 </div>
                 <p className="mt-1 text-xs text-text-muted">
                   {new Date(review.createdAt).toLocaleDateString("en", {
@@ -597,9 +625,11 @@ export function HotelDetailView({
                     {review.title}
                   </h3>
                 )}
-                <p className="mt-2 whitespace-pre-line text-sm text-text-muted">
-                  {review.comment}
-                </p>
+                {review.comment && (
+                  <p className="mt-2 whitespace-pre-line text-sm text-text-muted">
+                    {review.comment}
+                  </p>
+                )}
                 {review.moderatorReply && (
                   <blockquote className="mt-4 rounded-lg border-l-2 border-primary bg-primary-soft p-4 text-sm text-text">
                     <strong className="block text-xs text-primary">
