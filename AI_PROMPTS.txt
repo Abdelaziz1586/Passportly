@@ -1685,3 +1685,17 @@ Implement #165 [M2-35] Public Blog Listing, Search & Tag Pages (frontend/src/app
 How the output was used:
 Created frontend/src/types/blog.ts and frontend/src/lib/api/blog.ts typed blog API & SSR wrappers, built BlogPostCard, BlogListControls, and BlogListingView under frontend/src/components/blog/listing/, and implemented Dynamic SSR routes with SEO metadata and loading skeletons at /blog and /blog/tags/[tag]. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-36 (#166, BLG-02, BLG-05, BLG-06, BLG-07 — Published Blog Post Detail + Likes & Comments)
+
+Prompt:
+Implement #166 [M2-36] Published Blog Post Detail (ISR/Static) + Likes & Comments (Client) at frontend/src/app/blog/[id]/page.tsx and frontend/src/components/blog/interactions/ with LikeButton, CommentsSection (create/edit/delete with confirmation modal), ReportContentSlot integration, and SEO metadata.
+
+How the output was used:
+Built ISR-rendered blog post detail page (/blog/[id], revalidate = 60, generateMetadata, notFound on 404/400), PostGallery lightbox, LikeButton (POST/DELETE /api/posts/:id/like with 409 conflict sync), and CommentsSection (POST /api/posts/:id/comments, PATCH /api/comments/:id, DELETE /api/comments/:id behind ConfirmDialog, and ReportContentSlot for post/comments). Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
