@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { ArrowRight, BedDouble, Building2, MapPin, Star } from "lucide-react";
 import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import {
@@ -72,6 +72,8 @@ export function HotelDetailView({
   reviews,
   reviewError,
 }: Props) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const router = useRouter();
   const search = useSearchParams();
   const [form, setForm] = useState(stay);
@@ -250,44 +252,55 @@ export function HotelDetailView({
           Choose your rooms
         </h2>
         <Card>
-          <form
-            onSubmit={checkStay}
-            className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Input
-              type="date"
-              label="Check-in"
-              required
-              min={new Date().toISOString().slice(0, 10)}
-              value={form.checkIn}
-              onChange={(event) =>
-                setForm({ ...form, checkIn: event.target.value })
-              }
-            />
-            <Input
-              type="date"
-              label="Check-out"
-              required
-              min={form.checkIn}
-              value={form.checkOut}
-              onChange={(event) =>
-                setForm({ ...form, checkOut: event.target.value })
-              }
-            />
-            <Input
-              type="number"
-              label="Guests"
-              required
-              min={1}
-              max={2000}
-              value={form.guests}
-              onChange={(event) =>
-                setForm({ ...form, guests: event.target.value })
-              }
-            />
-            <Button type="submit" isLoading={pending}>
-              Check availability
-            </Button>
+          <form onSubmit={checkStay}>
+            <fieldset
+              disabled={!ready}
+              className="min-w-0 w-full grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              <Input
+                type="date"
+                label="Check-in"
+                required
+                min={new Date().toISOString().slice(0, 10)}
+                value={form.checkIn}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    checkIn: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                type="date"
+                label="Check-out"
+                required
+                min={form.checkIn}
+                value={form.checkOut}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    checkOut: event.target.value,
+                  }))
+                }
+              />
+              <Input
+                type="number"
+                label="Guests"
+                required
+                min={1}
+                max={2000}
+                value={form.guests}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    guests: event.target.value,
+                  }))
+                }
+              />
+              <Button type="submit" isLoading={pending}>
+                Check availability
+              </Button>
+            </fieldset>
           </form>
           <ErrorBanner message={error} />
         </Card>
