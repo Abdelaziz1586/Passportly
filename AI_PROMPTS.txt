@@ -788,6 +788,19 @@ Return paginated free rooms with minimum remaining units, nightly prices, averag
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-21 (#151), HTL-03, HTL-04, HTL-05, HTL-06, HTL-08
+
+Prompt:
+Implement assigned-hotel room creation/editing/confirmed deletion and a UTC nightly management calendar with initialization, pricing, inventory, and blocked date editing.
+
+How the output was used:
+Implemented independent protected room and availability routes using scoped APIs and shared primitives. Preserved server ownership/concurrency checks and verified frontend lint/typecheck/build plus fixture-backed room and calendar browser flows.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex

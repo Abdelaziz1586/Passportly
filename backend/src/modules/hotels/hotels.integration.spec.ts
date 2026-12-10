@@ -807,6 +807,67 @@ describe('Hotel ticket API integration (real MongoDB replica set)', () => {
     });
   });
 
+  describe('M2-21 protected room directory', () => {
+    it('includes inactive rooms, paginates and excludes another hotel inventory', async () => {
+      const inactive = await rooms.create({
+        ...newRoom(),
+        hotel: hotelId,
+        currency: 'USD',
+        isActive: false,
+      });
+      await rooms.create({
+        ...newRoom(),
+        hotel: otherHotelId,
+        currency: 'USD',
+        isActive: false,
+      });
+      const first = await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .query({ page: 1, limit: 1 })
+        .expect(200);
+      expect(body(first)).toMatchObject({
+        total: 2,
+        page: 1,
+        limit: 1,
+        totalPages: 2,
+      });
+      const all = await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .expect(200);
+      const result = body<
+        Page<{
+          _id: string;
+          isActive: boolean;
+          name: string;
+          totalUnits: number;
+        }>
+      >(all);
+      expect(result.data).toHaveLength(2);
+      expect(
+        result.data.find((room) => room._id === inactive._id.toString()),
+      ).toMatchObject({ isActive: false, name: 'Room 102', totalUnits: 1 });
+      await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .expect(401);
+      for (const cookie of [travelerCookie, otherModeratorCookie])
+        await request(app.getHttpServer())
+          .get(hotelPath('/rooms/management'))
+          .set('Cookie', cookie)
+          .expect(403);
+      await request(app.getHttpServer())
+        .get('/api/hotels/invalid/rooms/management')
+        .set('Cookie', moderatorCookie)
+        .expect(400);
+      await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .query({ sortBy: 'unknown' })
+        .expect(400);
+    });
+  });
+
   ticket('SCRUM-56', () => {
     it('creates a room with beds, capacity, price and hotel-scoped unique name', async () => {
       expect(
