@@ -134,6 +134,37 @@ export class HotelReviewsService {
     );
   }
 
+  /** Private authoring context; public review lists deliberately omit user/booking ids. */
+  async getBookingReview(bookingId: string, user: AuthenticatedUser) {
+    const id = objectId(bookingId, 'bookingId');
+    if (user.role !== Role.REGISTERED_USER)
+      throw new ForbiddenException(
+        'Only travelers can manage their own reviews',
+      );
+    const booking = await this.bookings
+      .findOne({ _id: id, user: objectId(user.userId, 'userId') })
+      .select('hotel status checkOutDate')
+      .lean();
+    if (!booking) throw new NotFoundException('Booking not found');
+    const review = await this.reviews
+      .findOne({ booking: id, user: objectId(user.userId, 'userId') })
+      .select(
+        'rating title comment isHidden moderatorReply.replyText moderatorReply.repliedAt',
+      )
+      .lean();
+    return {
+      bookingId: id.toString(),
+      hotelId: booking.hotel.toString(),
+      bookingStatus: booking.status,
+      checkOutDate: booking.checkOutDate,
+      eligible:
+        [BookingStatus.CONFIRMED, BookingStatus.COMPLETED].includes(
+          booking.status,
+        ) && booking.checkOutDate <= todayUtc(),
+      review,
+    };
+  }
+
   async createReview(
     bookingId: string,
     dto: CreateReviewDto,

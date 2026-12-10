@@ -809,6 +809,67 @@ describe('Hotel ticket API integration (real MongoDB replica set)', () => {
     });
   });
 
+  describe('M2-21 protected room directory', () => {
+    it('includes inactive rooms, paginates and excludes another hotel inventory', async () => {
+      const inactive = await rooms.create({
+        ...newRoom(),
+        hotel: hotelId,
+        currency: 'USD',
+        isActive: false,
+      });
+      await rooms.create({
+        ...newRoom(),
+        hotel: otherHotelId,
+        currency: 'USD',
+        isActive: false,
+      });
+      const first = await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .query({ page: 1, limit: 1 })
+        .expect(200);
+      expect(body(first)).toMatchObject({
+        total: 2,
+        page: 1,
+        limit: 1,
+        totalPages: 2,
+      });
+      const all = await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .expect(200);
+      const result = body<
+        Page<{
+          _id: string;
+          isActive: boolean;
+          name: string;
+          totalUnits: number;
+        }>
+      >(all);
+      expect(result.data).toHaveLength(2);
+      expect(
+        result.data.find((room) => room._id === inactive._id.toString()),
+      ).toMatchObject({ isActive: false, name: 'Room 102', totalUnits: 1 });
+      await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .expect(401);
+      for (const cookie of [travelerCookie, otherModeratorCookie])
+        await request(app.getHttpServer())
+          .get(hotelPath('/rooms/management'))
+          .set('Cookie', cookie)
+          .expect(403);
+      await request(app.getHttpServer())
+        .get('/api/hotels/invalid/rooms/management')
+        .set('Cookie', moderatorCookie)
+        .expect(400);
+      await request(app.getHttpServer())
+        .get(hotelPath('/rooms/management'))
+        .set('Cookie', moderatorCookie)
+        .query({ sortBy: 'unknown' })
+        .expect(400);
+    });
+  });
+
   ticket('SCRUM-56', () => {
     it('creates a room with beds, capacity, price and hotel-scoped unique name', async () => {
       expect(
@@ -1534,6 +1595,64 @@ describe('Hotel ticket API integration (real MongoDB replica set)', () => {
             .expect(200),
         ),
       ).toMatchObject({ data: [], total: 0, averageRating: 0, reviewCount: 0 });
+    });
+  });
+
+  describe('M2-19 private review authoring context', () => {
+    it('returns only the booking owner context, including a hidden own review without identity expansion', async () => {
+      const review = await seedReview(4, true);
+      const url = `/api/hotel-bookings/${review.booking.toString()}/review`;
+      const response = await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', travelerCookie)
+        .expect(200);
+      const context = body<{
+        bookingId: string;
+        hotelId: string;
+        eligible: boolean;
+        review: Record<string, unknown>;
+      }>(response);
+      expect(context).toMatchObject({
+        bookingId: review.booking.toString(),
+        hotelId,
+        eligible: true,
+        review: { _id: review._id.toString(), rating: 4, isHidden: true },
+      });
+      expect(context.review).not.toHaveProperty('user');
+      expect(context.review).not.toHaveProperty('booking');
+      expect(context.review).not.toHaveProperty('moderatorReply.repliedBy');
+      await request(app.getHttpServer()).get(url).expect(401);
+      await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', strangerCookie)
+        .expect(404);
+      await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', moderatorCookie)
+        .expect(403);
+      await request(app.getHttpServer())
+        .get('/api/hotel-bookings/invalid/review')
+        .set('Cookie', travelerCookie)
+        .expect(400);
+    });
+    it('reports ineligible and unreviewed stays without creating or changing anything', async () => {
+      const booking = await seedBooking({
+        status: BookingStatus.PENDING_PAYMENT,
+      });
+      const url = `/api/hotel-bookings/${booking._id.toString()}/review`;
+      const response = await request(app.getHttpServer())
+        .get(url)
+        .set('Cookie', travelerCookie)
+        .expect(200);
+      expect(body(response)).toMatchObject({
+        eligible: false,
+        review: null,
+        bookingStatus: BookingStatus.PENDING_PAYMENT,
+      });
+      expect(await reviews.countDocuments()).toBe(0);
+      expect((await bookings.findById(booking._id).orFail()).status).toBe(
+        BookingStatus.PENDING_PAYMENT,
+      );
     });
   });
 
