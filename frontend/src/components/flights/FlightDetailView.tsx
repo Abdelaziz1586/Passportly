@@ -26,6 +26,7 @@ import {
   EmptyState,
   Input,
 } from '@/components/ui';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { getFlightStatusVariant } from '@/config/theme';
 import { resolveAssetUrl } from '@/lib/api/client';
 import {
@@ -38,7 +39,7 @@ import {
   type FlightDetailContextParams,
   type FlightDetailsResponse,
 } from '@/lib/api/flight-details';
-import { CabinClass, FlightStatus } from '@/types/enums';
+import { CabinClass, FavouriteTargetType, FlightStatus } from '@/types/enums';
 
 interface FlightDetailViewProps {
   flight: FlightDetailsResponse;
@@ -106,7 +107,14 @@ export function FlightDetailView({ flight, context }: FlightDetailViewProps) {
           <ArrowLeft className="h-4 w-4" />
           Back to flight search
         </Link>
-        <Badge variant={getFlightStatusVariant(flight.status)}>{flight.status}</Badge>
+        <div className="flex items-center gap-2">
+          <FavouriteButton
+            targetType={FavouriteTargetType.FLIGHT}
+            targetId={flight.id}
+            label="Save Flight"
+          />
+          <Badge variant={getFlightStatusVariant(flight.status)}>{flight.status}</Badge>
+        </div>
       </div>
 
       {!flight.airline.isActive && (

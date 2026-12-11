@@ -13,6 +13,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BlogModule } from './modules/blog/blog.module';
+import { FavouritesModule } from './modules/favourites/favourites.module';
 import { FlightsModule } from './modules/flights/flights.module';
 import { HotelsModule } from './modules/hotels/hotels.module';
 import { ItinerariesModule } from './modules/itineraries/itineraries.module';
@@ -47,6 +48,7 @@ import { UsersModule } from './modules/users/users.module';
     PaymentsModule,
     ItinerariesModule,
     BlogModule,
+    FavouritesModule,
     ReportsModule,
   ],
   controllers: [AppController],

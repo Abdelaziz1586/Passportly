@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { ArrowRight, BedDouble, Building2, MapPin, Star } from "lucide-react";
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import {
   Alert,
@@ -26,7 +27,7 @@ import {
   type HotelReviewPage,
 } from "@/lib/api/hotel-details";
 import type { PaginatedResponse } from "@/types/api";
-import { ReportTargetType } from "@/types/enums";
+import { FavouriteTargetType, ReportTargetType } from "@/types/enums";
 
 interface Props {
   hotel: HotelDetail;
@@ -191,11 +192,18 @@ export function HotelDetailView({
             {[hotel.cityName, hotel.countryCode].filter(Boolean).join(", ")}
           </p>
         </div>
-        <Badge variant="primary">
-          {hotel.reviewCount
-            ? `${hotel.averageRating.toFixed(1)} / 5 · ${hotel.reviewCount} reviews`
-            : "Be the first to review"}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="primary">
+            {hotel.reviewCount
+              ? `${hotel.averageRating.toFixed(1)} / 5 · ${hotel.reviewCount} reviews`
+              : "Be the first to review"}
+          </Badge>
+          <FavouriteButton
+            targetType={FavouriteTargetType.HOTEL}
+            targetId={hotel._id}
+            label="Save Hotel"
+          />
+        </div>
       </header>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {hotel.images.length ? (

@@ -134,3 +134,10 @@ export enum NotificationType {
   MODERATION_ACTION = 'MODERATION_ACTION',
   SYSTEM = 'SYSTEM',
 }
+
+export enum FavouriteTargetType {
+  HOTEL = 'HOTEL',
+  FLIGHT = 'FLIGHT',
+  ITINERARY = 'ITINERARY',
+  BLOG_POST = 'BLOG_POST',
+}

@@ -18,6 +18,7 @@ export const ROLE_NAV_LINKS: Record<Role, NavLinkItem[]> = {
     { label: 'My Itineraries', href: '/itineraries' },
     { label: 'Flight Bookings', href: '/bookings/flights' },
     { label: 'Hotel Bookings', href: '/bookings/hotels' },
+    { label: 'Saved', href: '/favourites' },
     { label: 'My Posts', href: '/blog/mine' },
   ],
   [Role.AIRLINE_MODERATOR]: [
