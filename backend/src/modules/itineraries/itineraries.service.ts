@@ -789,9 +789,17 @@ export class ItinerariesService {
         if (!dayId) continue;
         const images: MediaItem[] = [];
         for (const image of activity.images) {
-          const copy = await this.uploadsService.copyImage(image);
-          copiedImages.push(copy);
-          images.push(copy);
+          try {
+            const copy = await this.uploadsService.copyImage(image);
+            copiedImages.push(copy);
+            images.push(copy);
+          } catch (err) {
+            const code = (err as NodeJS.ErrnoException | undefined)?.code;
+            if (code === 'ENOENT') {
+              continue;
+            }
+            throw err;
+          }
         }
         clonedActivities.push({
           itinerary: clone._id,

@@ -138,7 +138,31 @@ export class UploadsService {
     const baseDir = resolve(
       this.configService.get<string>('uploads.dir', this.uploadDir),
     );
-    const buffer = await readFile(join(baseDir, image.filename));
+    const candidates: string[] = [];
+    if (image.url?.startsWith('/uploads/')) {
+      const rel = image.url.slice('/uploads/'.length);
+      const candidate = resolve(baseDir, rel);
+      if (candidate.startsWith(`${baseDir}${sep}`)) {
+        candidates.push(candidate);
+      }
+    }
+    candidates.push(join(baseDir, image.filename));
+
+    let buffer: Buffer | null = null;
+    let lastError: unknown;
+    for (const filePath of candidates) {
+      try {
+        buffer = await readFile(filePath);
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    if (!buffer) {
+      throw lastError instanceof Error
+        ? lastError
+        : new Error('Source image file not found');
+    }
     return this.saveImage({
       buffer,
       size: buffer.length,

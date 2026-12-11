@@ -31,6 +31,7 @@ yarn-error.log*
 # Uploads / runtime artifacts
 /uploads/
 /backend/uploads/
+/backend/data/eval-test-files/
 
 # Testing & coverage
 coverage/
