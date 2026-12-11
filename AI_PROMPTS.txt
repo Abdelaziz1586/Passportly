@@ -1371,6 +1371,19 @@ How the output was used:
 Add a daily budget entry. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-32 (#162, ITN-14, ITN-16, ITN-18)
+
+Prompt:
+Implement independent itinerary budgeting panels with daily categorized expenses, intercity transport CRUD, display-currency conversion through the backend and clear invalid-currency/FX-unavailability errors.
+
+How the output was used:
+Built a routable budget tab at /itineraries/[id]/budget and reusable budget panels. Added expense and transport forms, original-versus-converted line items, category totals, delete confirmation, and clean 400/503 error handling while retaining original costs. Reused the authenticated API client and semantic UI primitives. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -2048,14 +2061,14 @@ Added GET /api/airlines/:id/flights (AirlineFlightsQuery, AirlinesController.lis
 ================================================
 
 ================================================
-Date: 2026-12-11
-Student: Ahmed Amer
-Tool: Codex
-Related Requirement: M2-32 (#162, ITN-14, ITN-16, ITN-18)
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-16 (#146, FLT-29 — Airline Moderator Flight Bookings List & Passenger Manifest Export)
 
 Prompt:
-Implement independent itinerary budgeting panels with daily categorized expenses, intercity transport CRUD, display-currency conversion through the backend and clear invalid-currency/FX-unavailability errors.
+Implement #146 [M2-16] Airline Moderator Flight Bookings List & Passenger Manifest Export (/moderator/airline/flights/[id]/bookings) using Dynamic SSR + Client Export integrating GET /api/flights/:id/bookings and GET /api/flights/:id/passengers/export (CSV download + JSON preview), scoped to AIRLINE_MODERATOR's assigned airline with loading/error/empty states.
 
 How the output was used:
-Built a routable budget tab at /itineraries/[id]/budget and reusable budget panels. Added expense and transport forms, original-versus-converted line items, category totals, delete confirmation, and clean 400/503 error handling while retaining original costs. Reused the authenticated API client and semantic UI primitives. Frontend lint, typecheck and production build passed.
+Created frontend/src/lib/api/airline-flight-bookings.ts (bookings list, JSON manifest preview, and authenticated CSV blob download helpers), FlightBookingsWorkspace.tsx (cabin availability cards, status-filtered bookings list, pagination, CSV/JSON manifest export & table preview), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/flights/[id]/bookings/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
