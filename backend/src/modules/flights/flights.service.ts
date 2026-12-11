@@ -50,6 +50,7 @@ import {
   flightInstant,
 } from './flight-time';
 import { FlightCancel } from './cancel-flight.dto';
+import { AirlineFlightsQuery } from './airline-flights-list.dto';
 import { BookingsQuery } from './flight-bookings-list.dto';
 import { FlightEventsService } from './flight-events.service';
 
@@ -711,6 +712,162 @@ export class FlightsService {
 
   async getFlight(id: string) {
     return this.flightDetails(id);
+  }
+
+  async listAirlineFlights(
+    airlineId: string,
+    user: AuthenticatedUser,
+    query: AirlineFlightsQuery,
+  ) {
+    const airline = await this.airline(airlineId, user);
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const now = new Date();
+    const filter: Record<string, unknown> = { airline: airline._id };
+
+    if (query.status === FlightStatus.SCHEDULED) {
+      filter.status = FlightStatus.SCHEDULED;
+      filter.departureTime = { $gt: now };
+    } else if (query.status === FlightStatus.DEPARTED) {
+      filter.$or = [
+        { status: FlightStatus.DEPARTED },
+        { status: FlightStatus.SCHEDULED, departureTime: { $lte: now } },
+      ];
+    } else if (query.status) {
+      filter.status = query.status;
+    }
+
+    if (query.search?.trim()) {
+      const escaped = query.search
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.flightNumber = { $regex: escaped, $options: 'i' };
+    }
+
+    const [flights, total] = await Promise.all([
+      this.flightModel
+        .find(filter)
+        .sort({ departureTime: 1, _id: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      this.flightModel.countDocuments(filter),
+    ]);
+
+    if (flights.length === 0) {
+      return {
+        data: [],
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      };
+    }
+
+    const airportIds = Array.from(
+      new Set(
+        flights.flatMap((f) => [
+          f.departureAirport.toString(),
+          f.arrivalAirport.toString(),
+        ]),
+      ),
+    ).map((id) => new Types.ObjectId(id));
+
+    const [airports, cabins] = await Promise.all([
+      this.reference.airportModel
+        .find({ _id: { $in: airportIds } })
+        .select('_id iataCode name cityName countryCode timezone')
+        .lean(),
+      this.cabinInventoryModel
+        .find({
+          flight: { $in: flights.map((f) => f._id) },
+          isActive: true,
+        })
+        .lean(),
+    ]);
+
+    const airportById = new Map(airports.map((a) => [a._id.toString(), a]));
+    const cabinsByFlight = new Map<
+      string,
+      Array<CabinInventory & { _id: Types.ObjectId }>
+    >();
+    for (const cabin of cabins) {
+      const key = cabin.flight.toString();
+      const list = cabinsByFlight.get(key) ?? [];
+      list.push(cabin);
+      cabinsByFlight.set(key, list);
+    }
+
+    const data = flights.map((flight) => {
+      const origin = airportById.get(flight.departureAirport.toString());
+      const destination = airportById.get(flight.arrivalAirport.toString());
+      const originTz = origin?.timezone ?? 'UTC';
+      const destinationTz = destination?.timezone ?? 'UTC';
+      const flightCabins = cabinsByFlight.get(flight._id.toString()) ?? [];
+
+      return {
+        id: flight._id.toString(),
+        flightNumber: flight.flightNumber,
+        airlineId: airline._id.toString(),
+        departureAirport: origin
+          ? {
+              id: origin._id.toString(),
+              iataCode: origin.iataCode,
+              name: origin.name,
+              cityName: origin.cityName,
+              countryCode: origin.countryCode,
+              timezone: origin.timezone,
+            }
+          : {
+              id: flight.departureAirport.toString(),
+              iataCode: '---',
+              name: 'Unknown airport',
+              timezone: 'UTC',
+            },
+        arrivalAirport: destination
+          ? {
+              id: destination._id.toString(),
+              iataCode: destination.iataCode,
+              name: destination.name,
+              cityName: destination.cityName,
+              countryCode: destination.countryCode,
+              timezone: destination.timezone,
+            }
+          : {
+              id: flight.arrivalAirport.toString(),
+              iataCode: '---',
+              name: 'Unknown airport',
+              timezone: 'UTC',
+            },
+        departureTime: airportLocalTime(flight.departureTime, originTz),
+        arrivalTime: airportLocalTime(flight.arrivalTime, destinationTz),
+        durationMinutes: flight.durationMinutes,
+        stopsCount: flight.stopsCount,
+        aircraftType: flight.aircraftType,
+        baseCurrency: flight.baseCurrency,
+        status:
+          flight.status === FlightStatus.SCHEDULED &&
+          +flight.departureTime <= Date.now()
+            ? FlightStatus.DEPARTED
+            : flight.status,
+        cancellationReason: flight.cancellationReason,
+        cabins: flightCabins.map((cabin) => ({
+          ...this.cabinView(cabin, airline),
+          totalSeats: cabin.totalSeats,
+          heldSeats: cabin.heldSeats,
+          checkedBagsIncludedOverride: cabin.checkedBagsIncludedOverride,
+          checkedBagMaxWeightKgOverride: cabin.checkedBagMaxWeightKgOverride,
+        })),
+      };
+    });
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
   }
   async updateFlight(id: string, user: AuthenticatedUser, input: FlightUpdate) {
     await unique(() =>

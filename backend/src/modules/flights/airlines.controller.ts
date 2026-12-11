@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { Role } from '../../common/enums';
 import type { AuthenticatedUser } from '../../common/interfaces/jwt-payload.interface';
 import { FlightsService } from './flights.service';
 import { AirlineCreate } from './create-airline.dto';
+import { AirlineFlightsQuery } from './airline-flights-list.dto';
 import { BaggagePolicy } from './airline-baggage-policy.dto';
 import { CancellationPolicy } from './airline-cancellation-policy.dto';
 import { AirlineUpdate } from './update-airline.dto';
@@ -63,6 +65,20 @@ export class AirlinesController {
     return this.uploads.withAirlineLogo(logo, (url) =>
       this.flightsService.createAirline(user, input, url),
     );
+  }
+
+  @ApiCookieAuth()
+  @Roles(Role.ADMIN, Role.AIRLINE_MODERATOR)
+  @Get(':id/flights')
+  @ApiOperation({
+    summary: 'FLT-03, FLT-04, FLT-05: List flights for assigned airline',
+  })
+  listAirlineFlights(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: AirlineFlightsQuery,
+  ) {
+    return this.flightsService.listAirlineFlights(id, user, query);
   }
 
   @Public()
