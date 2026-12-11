@@ -1604,6 +1604,19 @@ How the output was used:
 Attach an owned confirmed booking. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-34 (#164, ITN-27, ITN-28)
+
+Prompt:
+Implement the bonus itinerary booking attachments and PDF export task in an independent branch, using only the signed-in user's confirmed bookings and preserving binary PDF content.
+
+How the output was used:
+Built a routable /itineraries/[id]/extras tab with paginated confirmed flight/hotel booking choices, attachment confirmation, duplicate-attachment feedback and existing-booking links. Implemented cookie-authenticated PDF downloading with status/content-type validation and object URL cleanup. No payment or booking status is changed by the frontend. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
