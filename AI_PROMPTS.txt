@@ -1511,6 +1511,19 @@ How the output was used:
 Search available hotels from itinerary context. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-33 (#163, ITN-25, ITN-26)
+
+Prompt:
+Implement independent itinerary-context hotel and flight search panels with selected day ranges and direct URL handoff to existing hotel/flight detail pages.
+
+How the output was used:
+Built a routable search tab at /itineraries/[id]/search using the itinerary hotel/flight endpoints, separate loading/error/empty states, abortable requests, reference-city guidance and date-range validation. Passed hotel stay dates to /hotels/[id] and linked flight suggestions to /flights/[id], displaying airport-local times with IANA timezone labels. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -2058,17 +2071,4 @@ Implement #146 [M2-16] Airline Moderator Flight Bookings List & Passenger Manife
 
 How the output was used:
 Created frontend/src/lib/api/airline-flight-bookings.ts (bookings list, JSON manifest preview, and authenticated CSV blob download helpers), FlightBookingsWorkspace.tsx (cabin availability cards, status-filtered bookings list, pagination, CSV/JSON manifest export & table preview), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/flights/[id]/bookings/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
-================================================
-
-================================================
-Date: 2026-12-11
-Student: Ahmed Amer
-Tool: Codex
-Related Requirement: M2-33 (#163, ITN-25, ITN-26)
-
-Prompt:
-Implement independent itinerary-context hotel and flight search panels with selected day ranges and direct URL handoff to existing hotel/flight detail pages.
-
-How the output was used:
-Built a routable search tab at /itineraries/[id]/search using the itinerary hotel/flight endpoints, separate loading/error/empty states, abortable requests, reference-city guidance and date-range validation. Passed hotel stay dates to /hotels/[id] and linked flight suggestions to /flights/[id], displaying airport-local times with IANA timezone labels. Frontend lint, typecheck and production build passed.
 ================================================
