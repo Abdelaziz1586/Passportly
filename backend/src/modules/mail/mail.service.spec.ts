@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
+import { NotificationType } from '../../common/enums';
 import { MailService } from './mail.service';
 
 jest.mock('nodemailer', () => ({
@@ -169,5 +170,59 @@ describe('MailService', () => {
 
     expect(createTransportMock).not.toHaveBeenCalled();
     expect(sent).toBe(false);
+  });
+
+  it('sends notification email via configured SMTP server with escaped HTML and deep link', async () => {
+    const sendMailMock = jest.fn().mockResolvedValue({ messageId: 'msg-3' });
+    createTransportMock.mockReturnValue({ sendMail: sendMailMock });
+
+    const configService = createConfigService({
+      'mail.host': 'smtp.custom.local',
+      'mail.port': 587,
+      'mail.secure': false,
+      'mail.user': 'smtp-user',
+      'mail.pass': 'smtp-pass',
+      'mail.appBaseUrl': 'http://localhost:3001/',
+    });
+
+    const mailService = new MailService(configService);
+    const sent = await mailService.sendNotificationEmail({
+      to: 'traveler@example.com',
+      firstName: 'Layla',
+      type: NotificationType.BOOKING_CONFIRMED,
+      title: 'Flight Booking Confirmed',
+      message: 'Your flight CAI -> LHR is confirmed.',
+      actionPath: '/bookings/flights/673c1f2a9c4b2d001f8a1234',
+    });
+
+    expect(sent).toBe(true);
+    expect(sendMailMock).toHaveBeenCalledTimes(1);
+    const callArgs = (
+      sendMailMock.mock.calls as [[Record<string, string>]]
+    )[0][0];
+    expect(callArgs.to).toBe('traveler@example.com');
+    expect(callArgs.subject).toBe('[Passportly] Flight Booking Confirmed');
+    expect(callArgs.text).toContain(
+      'http://localhost:3001/bookings/flights/673c1f2a9c4b2d001f8a1234',
+    );
+    expect(callArgs.html).toContain('CAI -&gt; LHR');
+    expect(callArgs.html).toContain('BOOKING CONFIRMED');
+  });
+
+  it('skips notification email gracefully when SMTP is unconfigured', async () => {
+    const configService = createConfigService({
+      'mail.host': 'smtp.example.com',
+    });
+
+    const mailService = new MailService(configService);
+    const sent = await mailService.sendNotificationEmail({
+      to: 'traveler@example.com',
+      type: NotificationType.SYSTEM,
+      title: 'Notice',
+      message: 'Test message',
+    });
+
+    expect(sent).toBe(false);
+    expect(createTransportMock).not.toHaveBeenCalled();
   });
 });

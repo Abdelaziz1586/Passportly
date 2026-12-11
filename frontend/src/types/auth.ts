@@ -13,6 +13,7 @@ export interface SafeUser {
   role: Role;
   status: AccountStatus;
   isEmailVerified: boolean;
+  emailNotificationsEnabled?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -53,6 +54,7 @@ export interface RegisterPayload {
   phone?: string;
   nationality?: string;
   preferredCurrency?: string;
+  emailNotificationsEnabled?: boolean;
 }
 
 export interface LoginPayload {
@@ -112,6 +114,7 @@ export interface UpdateProfilePayload {
   bio?: string;
   nationality?: string;
   preferredCurrency?: string;
+  emailNotificationsEnabled?: boolean;
 }
 
 export interface DeactivateAccountResponse {

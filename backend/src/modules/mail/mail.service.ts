@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 import type SMTPTransport from 'nodemailer/lib/smtp-transport';
+import { NotificationType } from '../../common/enums';
 
 function escapeHtml(value: string): string {
   return value
@@ -121,6 +122,51 @@ export class MailService {
       const message = error instanceof Error ? error.message : 'Unknown error';
       this.logger.error(
         `Failed to send password reset email to ${params.to}: ${message}`,
+      );
+      return false;
+    }
+  }
+
+  async sendNotificationEmail(params: {
+    to: string;
+    firstName?: string;
+    type: NotificationType;
+    title: string;
+    message: string;
+    actionPath?: string;
+  }): Promise<boolean> {
+    if (!this.transporter) {
+      this.logger.debug(
+        `SMTP is not configured; skipping notification email (${params.type}) for ${params.to}`,
+      );
+      return false;
+    }
+
+    const greetingName = params.firstName?.trim() || 'Traveler';
+    const safeFirstName = escapeHtml(greetingName);
+    const safeTitle = escapeHtml(params.title);
+    const safeMessage = escapeHtml(params.message);
+    const categoryLabel = params.type.replace(/_/g, ' ');
+    const normalizedPath = params.actionPath
+      ? params.actionPath.startsWith('/')
+        ? params.actionPath
+        : `/${params.actionPath}`
+      : '/notifications';
+    const actionUrl = `${this.appBaseUrl}${normalizedPath}`;
+
+    try {
+      await this.transporter.sendMail({
+        from: this.from,
+        to: params.to,
+        subject: `[Passportly] ${params.title}`,
+        text: `Hi ${greetingName},\n\n${params.title}\n\n${params.message}\n\nView details on Passportly:\n${actionUrl}\n\nYou can manage email notification preferences in your Passportly profile.`,
+        html: `<div style="font-family:sans-serif;line-height:1.5;color:#0f172a;max-width:600px"><p style="font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:#0f766e;margin:0 0 8px">${escapeHtml(categoryLabel)}</p><h2 style="margin:0 0 12px;font-size:20px">${safeTitle}</h2><p>Hi ${safeFirstName},</p><p>${safeMessage}</p><p style="margin:20px 0"><a href="${actionUrl}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">View in Passportly</a></p><p style="font-size:12px;color:#64748b">You can manage your email notification preferences anytime in your Passportly profile.</p></div>`,
+      });
+      return true;
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(
+        `Failed to send notification email (${params.type}) to ${params.to}: ${message}`,
       );
       return false;
     }

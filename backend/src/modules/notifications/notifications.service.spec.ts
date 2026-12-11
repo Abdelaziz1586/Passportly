@@ -7,6 +7,8 @@ import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 import { NotificationType } from '../../common/enums';
+import { MailService } from '../mail/mail.service';
+import { User } from '../users/schemas/user.schema';
 import { NotificationsService } from './notifications.service';
 import { Notification } from './schemas/notification.schema';
 
@@ -328,5 +330,103 @@ describe('NotificationsService (GEN-11 mark all notifications read)', () => {
     await expect(service.markAllAsRead('invalid')).rejects.toThrow(
       BadRequestException,
     );
+  });
+});
+
+describe('NotificationsService (Bonus: email notifications dispatch)', () => {
+  let service: NotificationsService;
+
+  const mockNotificationModel = {
+    create: jest.fn(),
+  };
+
+  const mockUserLean = jest.fn();
+  const mockUserSelect = jest.fn(() => ({ lean: mockUserLean }));
+  const mockUserModel = {
+    findById: jest.fn(() => ({ select: mockUserSelect })),
+  };
+
+  const mockMailService = {
+    sendNotificationEmail: jest.fn().mockResolvedValue(true),
+  };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        NotificationsService,
+        {
+          provide: getModelToken(Notification.name),
+          useValue: mockNotificationModel,
+        },
+        {
+          provide: getModelToken(User.name),
+          useValue: mockUserModel,
+        },
+        {
+          provide: MailService,
+          useValue: mockMailService,
+        },
+      ],
+    }).compile();
+
+    service = module.get<NotificationsService>(NotificationsService);
+  });
+
+  it('dispatches an email notification when user has email notifications enabled', async () => {
+    const userId = '507f1f77bcf86cd799439011';
+    const bookingId = '507f1f77bcf86cd799439022';
+    mockNotificationModel.create.mockResolvedValue({
+      _id: new Types.ObjectId(),
+    });
+    mockUserLean.mockResolvedValue({
+      email: 'traveler@example.com',
+      firstName: 'Layla',
+      emailNotificationsEnabled: true,
+    });
+
+    await service.createNotification({
+      recipient: userId,
+      type: NotificationType.BOOKING_CONFIRMED,
+      title: 'Booking confirmed',
+      message: 'Your flight is confirmed.',
+      relatedEntityType: 'FlightBooking',
+      relatedEntityId: bookingId,
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(mockMailService.sendNotificationEmail).toHaveBeenCalledWith({
+      to: 'traveler@example.com',
+      firstName: 'Layla',
+      type: NotificationType.BOOKING_CONFIRMED,
+      title: 'Booking confirmed',
+      message: 'Your flight is confirmed.',
+      actionPath: `/bookings/flights/${bookingId}`,
+    });
+  });
+
+  it('does not send email when user opted out of email notifications', async () => {
+    const userId = '507f1f77bcf86cd799439011';
+    mockNotificationModel.create.mockResolvedValue({
+      _id: new Types.ObjectId(),
+    });
+    mockUserLean.mockResolvedValue({
+      email: 'traveler@example.com',
+      firstName: 'Layla',
+      emailNotificationsEnabled: false,
+    });
+
+    await service.createNotification({
+      recipient: userId,
+      type: NotificationType.REFUND_PROCESSED,
+      title: 'Refund processed',
+      message: 'Your refund has been issued.',
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(mockMailService.sendNotificationEmail).not.toHaveBeenCalled();
   });
 });
