@@ -4,6 +4,7 @@ import Link from 'next/link';
 import * as React from 'react';
 import {
   ArrowRight,
+  BarChart3,
   Building2,
   ClipboardList,
   Flag,
@@ -69,6 +70,13 @@ const ADMIN_MODULES = [
     href: '/admin/reports',
     icon: Flag,
     cta: 'Open Queue',
+  },
+  {
+    title: 'Platform Analytics',
+    description: 'Inspect booking volume trends, verified revenue & refunds by currency, and top providers.',
+    href: '/admin/analytics',
+    icon: BarChart3,
+    cta: 'View Analytics',
   },
   {
     title: 'Audit Logs',
