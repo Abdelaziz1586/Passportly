@@ -2405,9 +2405,6 @@ export async function runEvaluationSeed(evalDate: Date): Promise<void> {
     // -----------------------------------------------------------------------
     // 12. WRITE EVALUATOR CHEAT SHEET (docs/EVALUATION_ACCOUNTS.md)
     // -----------------------------------------------------------------------
-    const docsDir = path.resolve(__dirname, '../../../docs');
-    fs.mkdirSync(docsDir, { recursive: true });
-    const cheatSheetPath = path.join(docsDir, 'EVALUATION_ACCOUNTS.md');
     const cheatSheet = `# Passportly — Final Evaluation Credentials & Reference Sheet
 
 - **Evaluation Date (D):** \`${formatYmd(evalDate)}\`
@@ -2450,8 +2447,19 @@ npm run eval:live-prep                               # Refresh 15-min lock (U4),
 npm run eval:reset -- --date=${formatYmd(evalDate)}  # Restore database after evaluation
 \`\`\`
 `;
-    fs.writeFileSync(cheatSheetPath, cheatSheet, 'utf-8');
-    logger.log(`Wrote evaluator cheat sheet to ${cheatSheetPath}`);
+    try {
+      const repoDocs = path.resolve(__dirname, '../../../docs');
+      const targetDocs =
+        repoDocs === '/docs' ? path.resolve(process.cwd(), 'docs') : repoDocs;
+      fs.mkdirSync(targetDocs, { recursive: true });
+      const cheatSheetPath = path.join(targetDocs, 'EVALUATION_ACCOUNTS.md');
+      fs.writeFileSync(cheatSheetPath, cheatSheet, 'utf-8');
+      logger.log(`Wrote evaluator cheat sheet to ${cheatSheetPath}`);
+    } catch (err) {
+      logger.warn(
+        `Skipped writing EVALUATION_ACCOUNTS.md (non-fatal): ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
     logger.log('Evaluation Pack seed completed successfully!');
   } finally {
     await app.close();
