@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Optional,
   Param,
   Patch,
   Post,
@@ -29,7 +30,12 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { ProviderType, Role } from '../../common/enums';
 import type { AuthenticatedUser } from '../../common/interfaces/jwt-payload.interface';
+import { AdminAnalyticsService } from './admin-analytics.service';
 import { AdminService } from './admin.service';
+import {
+  AdminAnalyticsQueryDto,
+  AdminAnalyticsResponseDto,
+} from './dto/admin-analytics.dto';
 import {
   AdminResetPasswordDto,
   AdminResetPasswordResponseDto,
@@ -72,7 +78,30 @@ import {
 @Roles(Role.ADMIN)
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    @Optional() private readonly adminAnalyticsService?: AdminAnalyticsService,
+  ) {}
+
+  @Get('analytics')
+  @ApiOperation({
+    summary:
+      'Bonus: Retrieve platform-wide administrator analytics, booking trends, revenue, and top providers',
+  })
+  @ApiOkResponse({
+    description: 'Platform analytics snapshot',
+    type: AdminAnalyticsResponseDto,
+  })
+  @ApiBadRequestResponse({ description: 'Invalid days parameter' })
+  @ApiForbiddenResponse({ description: 'Admin role required' })
+  getAnalytics(
+    @Query() query: AdminAnalyticsQueryDto,
+  ): Promise<AdminAnalyticsResponseDto> {
+    if (!this.adminAnalyticsService) {
+      throw new Error('AdminAnalyticsService is not available');
+    }
+    return this.adminAnalyticsService.getAnalytics(query);
+  }
 
   @Post('users/:id/reset-password')
   @HttpCode(HttpStatus.OK)

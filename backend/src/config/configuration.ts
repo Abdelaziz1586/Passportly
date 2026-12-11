@@ -8,6 +8,8 @@ export interface AppConfig {
     expiresIn: string;
     cookieName: string;
     cookieSecure: boolean;
+    cookieSameSite: 'lax' | 'strict' | 'none';
+    cookieDomain?: string;
   };
   seedAdmin: {
     email: string;
@@ -47,6 +49,14 @@ export default (): AppConfig => ({
     expiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
     cookieName: process.env.COOKIE_NAME ?? 'access_token',
     cookieSecure: process.env.COOKIE_SECURE === 'true',
+    cookieSameSite:
+      process.env.COOKIE_SAME_SITE === 'none' ||
+      process.env.COOKIE_SAME_SITE === 'strict'
+        ? process.env.COOKIE_SAME_SITE
+        : 'lax',
+    ...(process.env.COOKIE_DOMAIN?.trim()
+      ? { cookieDomain: process.env.COOKIE_DOMAIN.trim() }
+      : {}),
   },
   seedAdmin: {
     email: process.env.SEED_ADMIN_EMAIL ?? 'admin@travelplatform.local',

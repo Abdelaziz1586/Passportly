@@ -664,6 +664,19 @@ Admin-only creation with seeded city/country matching, derived location metadata
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-17 (#147), HTL-11, HTL-12
+
+Prompt:
+Implement public hotel search with dynamic SSR, destination/date/party validation, filters, sorting, pagination, and preserved hotel-details query parameters.
+
+How the output was used:
+Implemented the scoped search route, client filters, and typed API contract using shared UI/theme/API helpers. Reviewed SSR query translation and checked lint, typecheck, production build, and fixture-backed desktop/mobile browser flows including empty and error states. Combined browser verification later exposed early input loss during hydration in the public search and details forms. Added mounted fieldset gates and functional date updates in a focused follow-up after the original feature PRs were merged.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -675,6 +688,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Public active-hotel search with complete-stay availability, combined capacity across requested rooms, inclusive nightly price/rating/amenity/star filters, sorting and pagination. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-18 (#148), HTL-02, HTL-08, HTL-15, HTL-24
+
+Prompt:
+Implement public hotel details, full-stay room availability, multi-room guest allocation, review pagination, and URL-only hotel checkout handoff.
+
+How the output was used:
+Implemented the independent hotel detail route and scoped client selector with server-rendered hotel/reviews, UTC stay validation, live availability, policies, and checkout query serialization. Verified shared theme, lint, typecheck, production build, and browser workflows against isolated API fixtures.
 ================================================
 
 ================================================
@@ -762,6 +788,19 @@ Return paginated free rooms with minimum remaining units, nightly prices, averag
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-21 (#151), HTL-03, HTL-04, HTL-05, HTL-06, HTL-08
+
+Prompt:
+Implement assigned-hotel room creation/editing/confirmed deletion and a UTC nightly management calendar with initialization, pricing, inventory, and blocked date editing.
+
+How the output was used:
+Implemented independent protected room and availability routes using scoped APIs and shared primitives. Preserved server ownership/concurrency checks and verified frontend lint/typecheck/build plus fixture-backed room and calendar browser flows.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -804,6 +843,19 @@ Provide per-room nightly status, remaining inventory and prices. A separate assi
 ================================================
 
 ================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-20 (#150), HTL-01, HTL-09, HTL-10, GEN-08
+
+Prompt:
+Implement the assigned-hotel profile, validated image uploads/removal, and check-in/out plus cancellation policy forms.
+
+How the output was used:
+Implemented an authenticated, assignment-scoped SSR page with shared UI forms, JPG/PNG and size/count validation, confirmed image removal, and cancellation tier validation. Verified frontend lint/typecheck/build and fixture-backed browser interactions.
+================================================
+
+================================================
 Date: 2026-11-19
 Student: Mohamed Ahmed
 Tool: OpenAI Codex
@@ -815,6 +867,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Validate 24-hour times, unique nonnegative cancellation thresholds, refund percentages and house rules; preserve existing booking policy snapshots. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-22 (#152), HTL-22
+
+Prompt:
+Implement the assigned-hotel reservations table with stay/room information, actual booking and payment statuses, filters and pagination.
+
+How the output was used:
+Implemented the independently scoped dynamic SSR reservations workspace and minimal payment-status projection without exposing payment secrets. Verified frontend lint/typecheck/build, backend checks, and fixture-backed filtering/pagination/authorization browser flows.
 ================================================
 
 ================================================
@@ -843,6 +908,19 @@ The user supplied the Passportly repository, project-description PDF and Jira sc
 
 How the output was used:
 Newest-first paginated reviews include current visible-review counts, average and rating breakdown; sanitize author/reply fields and label deactivated authors Deleted user. Reviewed the implementation against the ticket and workbook; branch lint, build, unit/integration and health e2e checks are recorded in its PR. No team Atlas credentials or .env files were read. Changes outside these assigned hotel tickets retain team ownership.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Mohamed Ahmed (MeedoAhmedd)
+Tool: OpenAI Codex
+Related Requirement: M2-19 (#149), HTL-23, HTL-24, HTL-26
+
+Prompt:
+Implement completed-stay review creation, reloadable editing/deletion and assigned-moderator replies, keeping public review identities private.
+
+How the output was used:
+Added the scoped review workspace and a booking-owner review read endpoint rather than deriving ownership from public display names. Reviewed authorization and input limits; verified frontend lint/typecheck/build, backend checks, and isolated browser flows.
 ================================================
 
 ================================================
@@ -1097,6 +1175,19 @@ How the output was used:
 Create a private itinerary. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Restored the uploads module already imported by AppModule but omitted from Git by an ignore rule, and added isolated database test infrastructure. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-30 (#160, ITN-01, ITN-03, ITN-20)
+
+Prompt:
+Finish AhmedAmer29's assigned itinerary management task from updated develop, using the existing cookie-authenticated API, shared UI and theme rules, in its own branch and PR.
+
+How the output was used:
+Built a dynamic SSR owner list with pagination, search and visibility filters; private itinerary creation; metadata and display-currency settings; explicit public-sharing confirmation; and permanent-delete confirmation. Preserved country selections if reference data fails and surfaced mutation errors without silently discarding form input.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -1165,6 +1256,19 @@ Implement my assigned Passportly Jira tasks following the repository architectur
 
 How the output was used:
 Append an itinerary day. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-31 (#161, ITN-05, ITN-07, ITN-08, ITN-10, ITN-12, GEN-08)
+
+Prompt:
+Implement the day-by-day itinerary and activity editor independently from develop, including day reordering, reference-city selection, activity images and destructive-action confirmation.
+
+How the output was used:
+Created dynamic SSR itinerary detail/edit routes and a client editor. Added day/activity CRUD forms, reference city and attraction choices, time-range validation, accessible move-day controls, image upload/removal, confirmation dialogs and authoritative refetching so renumbered days, dates and cities reflect backend results. Added links to independent budget, search and booking/export tabs under the itinerary workspace.
 ================================================
 
 
@@ -1293,6 +1397,19 @@ How the output was used:
 Add a daily budget entry. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-32 (#162, ITN-14, ITN-16, ITN-18)
+
+Prompt:
+Implement independent itinerary budgeting panels with daily categorized expenses, intercity transport CRUD, display-currency conversion through the backend and clear invalid-currency/FX-unavailability errors.
+
+How the output was used:
+Built a routable budget tab at /itineraries/[id]/budget and reusable budget panels. Added expense and transport forms, original-versus-converted line items, category totals, delete confirmation, and clean 400/503 error handling while retaining original costs. Reused the authenticated API client and semantic UI primitives. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -1391,6 +1508,19 @@ How the output was used:
 Search and filter public itineraries. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-29 (#159, ITN-20, ITN-21)
+
+Prompt:
+Fetch the latest GitHub updates and finish the tasks assigned to AhmedAmer29, following AGENTS.md, CLAUDE.md and the project rules, with one independent branch and PR per task.
+
+How the output was used:
+Implemented dynamic server-rendered public itinerary search with country, duration and sort filters; public detail pages with 60-second ISR, SEO metadata, author/source attribution and day/activity images; authenticated cloning into a private copy and redirect to its editor. Reused the shared API clients, cookie authentication, UI primitives and semantic theme tokens.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -1433,6 +1563,19 @@ How the output was used:
 Search available hotels from itinerary context. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-33 (#163, ITN-25, ITN-26)
+
+Prompt:
+Implement independent itinerary-context hotel and flight search panels with selected day ranges and direct URL handoff to existing hotel/flight detail pages.
+
+How the output was used:
+Built a routable search tab at /itineraries/[id]/search using the itinerary hotel/flight endpoints, separate loading/error/empty states, abortable requests, reference-city guidance and date-range validation. Passed hotel stay dates to /hotels/[id] and linked flight suggestions to /flights/[id], displaying airport-local times with IANA timezone labels. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -1459,6 +1602,19 @@ Implement my assigned Passportly Jira tasks following the repository architectur
 
 How the output was used:
 Attach an owned confirmed booking. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-34 (#164, ITN-27, ITN-28)
+
+Prompt:
+Implement the bonus itinerary booking attachments and PDF export task in an independent branch, using only the signed-in user's confirmed bookings and preserving binary PDF content.
+
+How the output was used:
+Built a routable /itineraries/[id]/extras tab with paginated confirmed flight/hotel booking choices, attachment confirmation, duplicate-attachment feedback and existing-booking links. Implemented cookie-authenticated PDF downloading with status/content-type validation and object URL cleanup. No payment or booking status is changed by the frontend. Frontend lint, typecheck and production build passed.
 ================================================
 
 
@@ -1605,4 +1761,418 @@ Implement SCRUM-132 [BLG-13] PATCH /api/posts/:id/itinerary - Attach public itin
 
 How the output was used:
 Added AttachItineraryDto supporting ObjectId or null detach, imported ItinerariesModule in BlogModule, implemented BlogService.attachItinerary verifying post authorship and public non-hidden itinerary access, wired BlogController.attachItinerary with Swagger/role decorators, and added unit tests in blog.controller.spec.ts and blog.service.spec.ts. Verified with npm run lint, npm run build, and npm test.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-01 (#131, Milestone 2 Phase 0 Scaffold & Theme System)
+
+Prompt:
+Scaffold the Milestone 2 Next.js App Router + TypeScript + Tailwind CSS v4 frontend foundation with a centralized theme token system, typed API client supporting httpOnly cookies and SSR forwarding, shared UI components, AuthProvider, Navbar/Footer shell, reference-data hooks, and extension slots for notifications and reporting, plus update AGENTS.md, CLAUDE.md, GEMINI.md, and .claude/rules/ to enforce the shared color scheme.
+
+How the output was used:
+Initialized frontend/ with Next.js 15, TypeScript, and Tailwind v4; defined centralized CSS design tokens (Ocean Teal & Sunset Coral) in src/app/globals.css and src/config/theme.ts; built typed API clients (client.ts, server.ts, auth.ts, users.ts, reference.ts), enums/DTO types, reusable UI primitives under src/components/ui/, AuthProvider, RequireAuth, Navbar/Footer/AuthCardShell, and extension slots; documented the mandatory theme rules across AGENTS.md, CLAUDE.md, GEMINI.md, and .claude/rules/frontend-theme-and-design.md. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-02 (#132, Public Landing / Home Page)
+
+Prompt:
+Implement #132 [M2-02] Public Landing / Home Page (/) using Next.js Dynamic SSR, SEO metadata, tabbed quick-search bar for Flights, Hotels, Itineraries, and Blog with airport/city autocomplete, and live discovery preview cards strictly using Passportly's centralized theme tokens.
+
+How the output was used:
+Built HeroSearchCard.tsx (with useAirportSearch and useCitySearch autocomplete), PlatformHighlights.tsx, DiscoveryPreviewSection.tsx, and SSR home page (src/app/page.tsx) using serverApiFetch with graceful fallback states and semantic theme classes. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-03 (#133, Auth Pages: Register, Login, Logout & Session Handling)
+
+Prompt:
+Implement #133 [M2-03] /login and /register pages using httpOnly cookie auth (POST /api/auth/login, POST /api/auth/register), password strength validation, lockout/suspension alerts, mustChangePassword redirect handling, and reference currency selection.
+
+How the output was used:
+Built LoginForm.tsx (Suspense-wrapped useSearchParams banners, 401/403 lockout handling, role/mustChangePassword redirects), RegisterForm.tsx (RegisterDto-strict payload, live password-strength checklist, country currency selector), and Next.js routes under src/app/(auth)/login and src/app/(auth)/register. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-04 (#134, User Profile, Change Password & Account Deactivation)
+
+Prompt:
+Implement #134 [M2-04] /profile page supporting GET/PATCH /api/users/me, PATCH /api/auth/change-password, and DELETE /api/users/me with a confirmation dialog, moderator assignment display, and mustChangePassword banner handling.
+
+How the output was used:
+Built ProfileWorkspace.tsx, ProfileInfoForm.tsx, ChangePasswordForm.tsx, DeactivateAccountSection.tsx (using ConfirmDialog for destructive deactivation and restricting self-deactivation UI to Role.REGISTERED_USER), and RequireAuth-protected src/app/profile/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: M2-05 (#135, Bonus: Email Verification, Forgot Password & Reset Password)
+
+Prompt:
+Implement #135 [M2-05] [Bonus] /verify-email, /forgot-password, and /reset-password pages integrating GET /api/auth/verify-email, POST /api/auth/forgot-password, and POST /api/auth/reset-password with Suspense-wrapped search params and Passportly's shared AuthCardShell and theme tokens.
+
+How the output was used:
+Built VerifyEmailView.tsx, ForgotPasswordForm.tsx, ResetPasswordForm.tsx, and Next.js routes under src/app/(auth)/verify-email, forgot-password, and reset-password with query-token auto-handling, manual token fallbacks, password strength validation, and clean error/success states. Verified with npm run lint, npm run build, and npm run typecheck.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-35 (#165, BLG-02, BLG-08, BLG-09 — Public Blog Listing, Search & Tag Pages)
+
+Prompt:
+Implement #165 [M2-35] Public Blog Listing, Search & Tag Pages (frontend/src/app/blog/page.tsx, frontend/src/app/blog/tags/[tag]/page.tsx, frontend/src/lib/api/blog.ts) using Dynamic SSR + SEO metadata, keyword search, tag filtering, sorting, pagination, loading/error/empty states, and semantic Passportly theme tokens.
+
+How the output was used:
+Created frontend/src/types/blog.ts and frontend/src/lib/api/blog.ts typed blog API & SSR wrappers, built BlogPostCard, BlogListControls, and BlogListingView under frontend/src/components/blog/listing/, and implemented Dynamic SSR routes with SEO metadata and loading skeletons at /blog and /blog/tags/[tag]. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-36 (#166, BLG-02, BLG-05, BLG-06, BLG-07 — Published Blog Post Detail + Likes & Comments)
+
+Prompt:
+Implement #166 [M2-36] Published Blog Post Detail (ISR/Static) + Likes & Comments (Client) at frontend/src/app/blog/[id]/page.tsx and frontend/src/components/blog/interactions/ with LikeButton, CommentsSection (create/edit/delete with confirmation modal), ReportContentSlot integration, and SEO metadata.
+
+How the output was used:
+Built ISR-rendered blog post detail page (/blog/[id], revalidate = 60, generateMetadata, notFound on 404/400), PostGallery lightbox, LikeButton (POST/DELETE /api/posts/:id/like with 409 conflict sync), and CommentsSection (POST /api/posts/:id/comments, PATCH /api/comments/:id, DELETE /api/comments/:id behind ConfirmDialog, and ReportContentSlot for post/comments). Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-37 (#167, BLG-12 — Public Author Profile Page)
+
+Prompt:
+Implement #167 [M2-37] Public Author Profile Page at frontend/src/app/blog/authors/[id]/page.tsx and frontend/src/components/blog/author/ with ISR/Static rendering, SEO metadata, author bio, and paginated published posts linking to /blog/[id].
+
+How the output was used:
+Created AuthorProfileView under frontend/src/components/blog/author/ (with author avatar/bio summary, sort controls, pagination, and loading/error/empty states) and ISR route frontend/src/app/blog/authors/[id]/page.tsx (revalidate = 60, generateMetadata, notFound on 404/400) + loading skeleton. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-38 (#168, BLG-03, BLG-04 — My Blog Posts & Drafts Management)
+
+Prompt:
+Implement #168 [M2-38] My Blog Posts & Drafts Management at frontend/src/app/blog/mine/page.tsx and frontend/src/components/blog/mine/ separating Draft vs Published posts with publish/unpublish actions, edit links, and ConfirmDialog before deletion.
+
+How the output was used:
+Built MyBlogPostsWorkspace under frontend/src/components/blog/mine/ (status tabs separating Drafts and Published, sort controls, quick Publish/Unpublish via PATCH /api/posts/:id, ConfirmDialog-guarded DELETE /api/posts/:id, and loading/error/empty states) and Dynamic SSR RequireAuth-protected route frontend/src/app/blog/mine/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-39 (#169, BLG-01, BLG-04, BLG-08, BLG-10, GEN-08 — Blog Post Editor)
+
+Prompt:
+Implement #169 [M2-39] Blog Post Editor (Draft/Published, Tags & Validated Image Upload) at frontend/src/app/blog/new/page.tsx, frontend/src/app/blog/[id]/edit/page.tsx, and frontend/src/components/blog/editor/ with Draft/Published toggle, tag management, and validated image upload/deletion.
+
+How the output was used:
+Built BlogPostEditor under frontend/src/components/blog/editor/ (title/excerpt/content validation aligned with CreatePostDto/UpdatePostDto, Draft/Published toggle, tag slug chip manager up to 20 tags, JPEG/PNG/GIF/WebP 5MB validated image upload/queuing and ConfirmDialog-guarded deletion) and Dynamic SSR RequireAuth-protected routes /blog/new and /blog/[id]/edit. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-09
+Student: Abdullah Emam
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-40 (#170, BLG-13 Optional — Attach Itinerary to Blog Post)
+
+Prompt:
+Implement #170 [M2-40] [Bonus] Attach Itinerary to Blog Post inside Editor & Post Detail under frontend/src/components/blog/itinerary-attach/ linking attached public itineraries directly to /itineraries/public/[id] via PATCH /api/posts/:id/itinerary.
+
+How the output was used:
+Built AttachedItineraryCard (fetches GET /api/itineraries/public/:id, renders preview with loading/error states and links directly to /itineraries/public/[id]) and ItineraryAttachmentPanel (browses user and community public itineraries, attaches/detaches via PATCH /api/posts/:id/itinerary with ConfirmDialog on detach) under frontend/src/components/blog/itinerary-attach/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-06 (#136, GEN-11 — In-App Notifications Center & Navbar Bell Dropdown)
+
+Prompt:
+Implement #136 [M2-06] In-App Notifications Center & Navbar Bell Dropdown under frontend/src/app/notifications/, frontend/src/components/notifications/, frontend/src/lib/api/notifications.ts, and frontend/src/components/slots/NotificationBellSlot.tsx using GET /api/notifications, PATCH /api/notifications/:id/read, and PATCH /api/notifications/read-all with Dynamic SSR, semantic theme tokens, and target routing.
+
+How the output was used:
+Created types/notifications.ts, lib/api/notifications.ts, lib/api/notifications-server.ts, notification-utils.ts (target route resolver for bookings, flights, providers, reports, blog, itineraries, and profile), NotificationBell dropdown mounted via NotificationBellSlot, NotificationsCenter (unread/all tabs, type/sort filters, mark read & mark all read, pagination, loading/error/empty states), and Dynamic SSR RequireAuth-protected /notifications page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-07 (#137, GEN-09 — Reusable Content Reporting Modal & Button Component)
+
+Prompt:
+Implement #137 [M2-07] Reusable Content Reporting Modal & Button Component under frontend/src/components/reports/, frontend/src/lib/api/reports.ts, and frontend/src/components/slots/ReportContentSlot.tsx using POST /api/reports with preset/custom reasons, duplicate 409 handling, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/reports.ts, lib/api/reports.ts (omitting blank optional details so DTO validation passes), ReportContentModal.tsx (preset and custom reason selection, character counters, 409 conflict handling, loading/error states), ReportContentButton.tsx, and wired ReportContentSlot.tsx for blog posts, comments, reviews, and public itineraries. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-08 (#138, ACC-07a, ACC-13, ACC-14, ACC-15, ACC-16 — Admin Dashboard, Accounts Management, Create Moderator & Password Reset)
+
+Prompt:
+Implement #138 [M2-08] Admin Dashboard, Accounts Management, Create Moderator & Password Reset under frontend/src/app/admin/page.tsx, frontend/src/app/admin/accounts/, frontend/src/app/admin/moderators/, and frontend/src/components/admin/ integrating GET /api/admin/accounts, POST /api/admin/moderators, PATCH /api/admin/accounts/:id/suspend, PATCH /api/admin/accounts/:id/reactivate, and POST /api/admin/users/:id/reset-password with Dynamic SSR, ADMIN guards, confirmation modals, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/admin-accounts.ts, lib/api/admin-accounts.ts, lib/api/admin-accounts-server.ts, AdminDashboard.tsx, AccountsWorkspace.tsx, SuspendAccountModal.tsx, ResetPasswordModal.tsx (with strong password validation/generation and ConfirmDialog), CreateModeratorForm.tsx (with provider discovery & verification), and Dynamic SSR ADMIN-guarded routes for /admin, /admin/accounts, and /admin/moderators. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-09 (#139, ACC-15 — Admin Provider Management)
+
+Prompt:
+Implement #139 [M2-09] Admin Provider Management under frontend/src/app/admin/providers/ and frontend/src/components/admin/providers/ integrating PATCH /api/admin/providers/:type/:id/deactivate, PATCH /api/admin/providers/:type/:id/reactivate, and provider lookup/search with Dynamic SSR, ADMIN guards, confirmation modals, and clear differentiation from moderator suspension.
+
+How the output was used:
+Created types/admin-providers.ts, lib/api/admin-providers.ts, lib/api/admin-providers-server.ts, ProvidersManagementWorkspace.tsx (directory auto-discovered from moderator assignments, audit logs, and bookings; direct ID inspection/control; live public hotel/flight search tabs; ConfirmDialog guards; and educational banner contrasting provider deactivation vs moderator suspension), and Dynamic SSR ADMIN-guarded /admin/providers page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-10 (#140, ACC-17 — Admin Platform Bookings Inspector)
+
+Prompt:
+Implement #140 [M2-10] Admin Platform Bookings Inspector under frontend/src/app/admin/bookings/ and frontend/src/components/admin/bookings/ integrating GET /api/admin/bookings with Dynamic SSR, ADMIN guards, booking type/status/user/date filtering, sorting, pagination, and detail inspection modal.
+
+How the output was used:
+Created types/admin-bookings.ts, lib/api/admin-bookings.ts, lib/api/admin-bookings-server.ts, AdminBookingsWorkspace.tsx (type tabs, status/userId/date-range filters, sort controls, pagination, loading/error/empty states), AdminBookingDetailModal.tsx (flight legs, hotel stay & room summary, cancellation/refund breakdown), and Dynamic SSR ADMIN-guarded /admin/bookings page. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+
+================================================
+Date: 2026-12-10
+Student: Youssef Sherif
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-11 (#141, GEN-07, GEN-09, GEN-10 — Admin Content Moderation Queue & Audit Logs Viewer)
+
+Prompt:
+Implement #141 [M2-11] Admin Content Moderation Queue & Audit Logs Viewer under frontend/src/app/admin/reports/ and frontend/src/app/admin/audit-logs/ integrating GET /api/admin/reports, PATCH /api/admin/reports/:id, DELETE /api/admin/content/:type/:id, and GET /api/admin/audit-logs with Dynamic SSR, ADMIN guards, confirmation modals, and Passportly semantic theme tokens.
+
+How the output was used:
+Created types/admin-moderation.ts, lib/api/admin-moderation.ts, lib/api/admin-moderation-server.ts, AdminReportsWorkspace.tsx, ResolveReportModal.tsx, DirectDeleteContentModal.tsx (ConfirmDialog-guarded dismissal, hiding, and cascading deletion), AuditLogsWorkspace.tsx, AuditLogDetailsModal.tsx (action, targetType, actor, and date-range filtering + JSON detail inspector), and Dynamic SSR ADMIN-guarded /admin/reports and /admin/audit-logs pages. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-23 (#153, FLT-19, FLT-21, FLT-22 — Flight Booking Checkout Flow)
+
+Prompt:
+Implement #153 [M2-23] Flight Booking Checkout Flow (/bookings/flights/new) reading ?flightId and ?cabin (plus optional return leg & passenger counts), placing an atomic 10-minute seat hold via POST /api/flight-bookings/hold, showing a live holdExpiresAt countdown timer, collecting passenger & extra baggage details via POST /api/flight-bookings, and routing to /bookings/flight/[id]/pay.
+
+How the output was used:
+Built frontend/src/lib/api/bookings.ts (flight detail and flight booking API client + formatters), HoldCountdown.tsx, PassengerFormCard.tsx, FlightCheckoutWorkspace.tsx, and the Dynamic SSR RequireAuth-protected page at frontend/src/app/bookings/flights/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-24 (#154, HTL-16, HTL-18 — Hotel Multi-Room Booking Checkout Flow)
+
+Prompt:
+Implement #154 [M2-24] Hotel Multi-Room Booking Checkout Flow (/bookings/hotels/new) reading ?hotelId, ?checkIn, ?checkOut, and ?rooms, supporting multi-room occupancy & guest contact entry, placing atomic multi-room holds via POST /api/hotel-bookings, displaying the live holdExpiresAt countdown, and routing to /bookings/hotel/[id]/pay.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with hotel checkout detail/booking endpoints, created HotelCheckoutWorkspace.tsx (supporting multi-room configuration, children ages, atomic 409 error handling, hold summary + countdown), and added the Dynamic SSR RequireAuth-protected route at frontend/src/app/bookings/hotels/new/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-25 (#155, PAY-01, PAY-02 — Policy Acceptance & Stripe Test-Mode Payment Flow)
+
+Prompt:
+Implement #155 [M2-25] Policy Acceptance & Stripe Test-Mode Payment Flow (/bookings/[type]/[id]/pay) integrating GET/POST policies, POST /api/payments, POST /api/payments/:id/retry, and GET /api/payments/:id with Stripe Elements (never storing raw card data) and clean retry, failure, and expiry states.
+
+How the output was used:
+Installed @stripe/stripe-js and @stripe/react-stripe-js, created frontend/src/lib/api/payments.ts, PolicySnapshotViewer.tsx, StripeCheckoutForm.tsx, BookingPaymentWorkspace.tsx (explicit policy acceptance gate, live hold countdown, Stripe PaymentElement confirmation, webhook status polling, retry handling), and the Dynamic SSR RequireAuth route at frontend/src/app/bookings/[type]/[id]/pay/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-26 (#156, FLT-23, FLT-25, FLT-26, PAY-03 — My Flight Bookings, Printable E-Ticket, Cancellation & Refund Status)
+
+Prompt:
+Implement #156 [M2-26] My Flight Bookings (/bookings/flights) and Flight Booking Detail (/bookings/flights/[id]) integrating GET /api/flight-bookings, GET /api/flight-bookings/:id, GET /api/flight-bookings/:id/e-ticket (JSON + PDF + print), GET /api/flight-bookings/:id/cancellation-preview, POST /api/flight-bookings/:id/cancel with confirmation modal, and GET /api/refunds/:id.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with flight booking list/detail/e-ticket/cancellation helpers, built MyFlightBookingsList.tsx, FlightETicketCard.tsx (airport-timezone local times, printable layout, PDF download), FlightBookingDetailWorkspace.tsx (policy snapshot cancellation preview + confirmation modal, live refund status refresh, links to seat selection and flight change), and Dynamic SSR pages under frontend/src/app/bookings/flights/. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-27 (#157, HTL-20, HTL-21, PAY-03 — My Hotel Bookings, Cancellation Preview, Refund Status & Review Link)
+
+Prompt:
+Implement #157 [M2-27] My Hotel Bookings (/bookings/hotels) and Hotel Reservation Detail (/bookings/hotels/[id]) integrating GET /api/hotel-bookings, GET /api/hotel-bookings/:id, GET /api/hotel-bookings/:id/cancellation-preview, POST /api/hotel-bookings/:id/cancel with confirmation modal, GET /api/refunds/:id, and completed-stay review links to /hotels/[hotelId]/review?bookingId=[bookingId].
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with hotel booking list/detail/cancellation helpers, built MyHotelBookingsList.tsx (Upcoming/Past/Cancelled tabs, filters, pagination, completed-stay review links), HotelBookingDetailWorkspace.tsx (rooms & guest details, stored policy snapshot, cancellation refund preview + confirmation modal, live refund refresh, review CTA), and Dynamic SSR pages under frontend/src/app/bookings/hotels/. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-09
+Student: Abdelrahman Ahmed
+Tool: Antigravity
+Related Requirement: M2-28 (#158, FLT-27 Optional, FLT-28 Optional — Flight Seat Map Selection & Change Flight Preview/Confirm UI)
+
+Prompt:
+Implement #158 [M2-28] [Bonus] Flight Seat Map Selection (/bookings/flights/[id]/seat) and Change Flight Preview/Confirm UI (/bookings/flights/[id]/change) integrating GET /api/flight-bookings/:id/seat-map, PATCH /api/flight-bookings/:id/seat, POST /api/flight-bookings/:id/change-flight-preview, and PATCH /api/flight-bookings/:id/change-flight.
+
+How the output was used:
+Extended frontend/src/lib/api/bookings.ts with seat-map, seat-selection, change-flight preview/confirm, and replacement flight search helpers; built SeatMapWorkspace.tsx (multi-leg cabin grid with aisle spacing, per-passenger seat assignment, concurrency error handling) and ChangeFlightWorkspace.tsx (same-route flight search, fare difference & policy preview, ConfirmDialog confirmation, and inline Stripe Elements payment for positive fare differences); added Dynamic SSR routes at frontend/src/app/bookings/flights/[id]/seat/page.tsx and change/page.tsx. Verified with npm run lint, npm run typecheck, and npm run build.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-12 (#142, FLT-02, FLT-11, FLT-12, FLT-15 — Public Flight Search)
+
+Prompt:
+Implement #142 [M2-12] Public Flight Search (/flights) using Dynamic SSR + Client Filters/Autocomplete integrating GET /api/flights/search and GET /api/airports, supporting one-way and round-trip flights, stops/cabin/price/currency filters, sorting, airport IANA timezone formatting, loading/error/empty states, and Passportly semantic theme tokens.
+
+How the output was used:
+Created frontend/src/lib/api/flights.ts (search query parsing, validation, party-fare currency guard, airport-local ISO time formatting, and handoff URL builders), AirportAutocomplete.tsx (GET /api/airports suggestions with IANA timezone display), FlightSearchView.tsx (one-way/round-trip search, filters, sorting, pagination, round-trip leg pairing), and Dynamic SSR page/loading routes under frontend/src/app/flights/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-13 (#143, FLT-17 — Public Flight Details, Cabin Availability & Policies View)
+
+Prompt:
+Implement #143 [M2-13] Public Flight Details (/flights/[id]) using Dynamic SSR integrating GET /api/flights/:id, displaying airport IANA timezones, cabin availability & baggage allowances, airline baggage/cancellation policy tiers, passenger count controls, and Book CTA handoff to /bookings/flights/new with query params.
+
+How the output was used:
+Created frontend/src/lib/api/flight-details.ts (response types, airport-local timestamp parsing, party fare estimation, and checkout URL builder), FlightDetailView.tsx (route timeline, cabin selector cards, baggage/cancellation policy cards, passenger adjuster, deactivated/non-scheduled guards), and Dynamic SSR page/loading routes under frontend/src/app/flights/[id]/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-14 (#144, FLT-01, FLT-04, FLT-08, FLT-09 — Airline Moderator Profile, Baggage & Cancellation Policies)
+
+Prompt:
+Implement #144 [M2-14] Airline Moderator Profile & Policies (/moderator/airline) using Dynamic SSR + Client Forms strictly scoped to assignedProviderId (AIRLINE_MODERATOR), integrating GET /api/airlines/:id, PATCH /api/airlines/:id (with JPG/PNG logo upload), PUT /api/airlines/:id/baggage-policy, and PUT /api/airlines/:id/cancellation-policy with ConfirmDialog and Passportly semantic theme tokens.
+
+How the output was used:
+Created frontend/src/lib/api/airline-profile.ts (strict JPG/PNG <= 5 MB logo validation, FormData/JSON profile update, baggage & cancellation policy API helpers), AirlineProfileEditor.tsx (airline identity & logo uploader, baggage policy form with seeded currency selector, dynamic cancellation refund tier editor with uniqueness validation and ConfirmDialog on empty tiers), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-15 (#145, FLT-03, FLT-04, FLT-05, FLT-06 — Airline Moderator Flights & Cabin Inventory Management)
+
+Prompt:
+Implement #145 [M2-15] Airline Moderator Flights & Cabin Inventory Management (/moderator/airline/flights) using Dynamic SSR + Client Modals integrating POST /api/flights, GET /api/flights/:id, PATCH /api/flights/:id, POST /api/flights/:id/cancel, POST /api/flights/:id/cabins, and PATCH /api/flights/:id/cabins/:cabinId (plus GET /api/airlines/:id/flights listing endpoint), with explicit confirmation modal warning about passenger notifications on cancellation.
+
+How the output was used:
+Added GET /api/airlines/:id/flights (AirlineFlightsQuery, AirlinesController.listAirlineFlights, FlightsService.listAirlineFlights with moderator ownership enforcement and full cabin inventory counts), unit tests in backend/src/modules/flights/airline-flights.spec.ts, API docs in docs/api/airline-flight-management.md, frontend/src/lib/api/airline-flights.ts, AirlineFlightsWorkspace.tsx (create/edit flight modals with airport-local datetime inputs, cabin inventory editor/creator, explicit cancellation confirmation modal with reason + checkbox warning), and Dynamic SSR routes under frontend/src/app/moderator/airline/flights/. Verified backend lint/build/tests and frontend lint/typecheck/build.
+================================================
+
+================================================
+Date: 2026-12-10
+Student: Abdelrahman Ahmed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: M2-16 (#146, FLT-29 — Airline Moderator Flight Bookings List & Passenger Manifest Export)
+
+Prompt:
+Implement #146 [M2-16] Airline Moderator Flight Bookings List & Passenger Manifest Export (/moderator/airline/flights/[id]/bookings) using Dynamic SSR + Client Export integrating GET /api/flights/:id/bookings and GET /api/flights/:id/passengers/export (CSV download + JSON preview), scoped to AIRLINE_MODERATOR's assigned airline with loading/error/empty states.
+
+How the output was used:
+Created frontend/src/lib/api/airline-flight-bookings.ts (bookings list, JSON manifest preview, and authenticated CSV blob download helpers), FlightBookingsWorkspace.tsx (cabin availability cards, status-filtered bookings list, pagination, CSV/JSON manifest export & table preview), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/flights/[id]/bookings/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Abdelaziz Mohamed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: Milestone 2 Full-Platform E2E Browser QA & Integration Fixes (Frontend + Cross-Module Verification)
+
+Prompt:
+Review and merge remaining Milestone 2 PRs, run an end-to-end real-browser QA pass across all public, traveler, moderator, and admin flows, report all problems found, and fix them cleanly.
+
+How the output was used:
+Reviewed and merged PRs #207-#212 (completing all 40 Milestone 2 issues into develop), executed full real-browser E2E QA across Passportly (public discovery, auth/profile, itineraries, blog, flights/hotels search & checkout, payments, reporting, admin console, and hotel/airline moderator portals), and fixed all verified frontend defects on branch fix/e2e-qa-fixes: paginated useCountries() within the backend limit<=100 bound; aligned PolicySnapshotViewer with backend FlightPolicySnapshot (baggagePolicy + cancellationPolicy.tiers) and hotel terms; fixed airport-local and UTC flight timestamp formatting across checkout, booking details, and booking lists; made Modal.tsx viewport-safe with internal scrolling; added /api/revalidate/blog on-demand ISR invalidation and post-edit redirect on BlogPostEditor; switched BookingPaymentWorkspace to @stripe/stripe-js/pure to prevent eager Stripe iframe occlusion and branched hotel vs flight policy copy; added inline primaryGuestName validation and visible error scrolling on HotelCheckoutWorkspace; fixed /hotels?search=<destination> pre-filled destination handling without premature date errors; added role-aware HeroAuthActions on Home; fixed duplicate "| Passportly" page titles, navbar 1280px layout, toast placement, itinerary visibility badge width, and pluralization nits. Verified with frontend lint, build, typecheck, and a full browser re-verification pass.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Abdelaziz Mohamed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: Optional Bonus Features (Email Notifications, Administrator Analytics, Favourites, Docker/Coolify Deployment Setup & Final README)
+
+Prompt:
+Implement the remaining optional bonus features: (1) email notifications, (2) administrator analytics, (3) favourites/saved items, and (4) production Dockerfiles and Coolify-ready deployment setup for both backend and frontend.
+
+How the output was used:
+Implemented each bonus on its own independent branch/PR into develop: (1) feature/bonus-email-notifications extended MailService with sendNotificationEmail, wired non-blocking email dispatch into NotificationsService, added emailNotificationsEnabled user preference + /profile toggle, and added unit tests; (2) feature/bonus-admin-analytics added GET /api/admin/analytics (AdminAnalyticsService MongoDB aggregations + unit tests) and /admin/analytics interactive Next.js dashboard; (3) feature/bonus-favourites added FavouritesModule (Favourite schema, ownership/visibility-enforced CRUD & batch check endpoints + unit tests), reusable FavouriteButton across hotels/flights/itineraries/blog posts, and /favourites shortlist workspace; (4) feature/docker-deployment-setup added production multi-stage backend/Dockerfile and frontend/Dockerfile (Next.js standalone output), Coolify-compatible docker-compose.yml, reverse-proxy/multi-origin CORS & cross-domain cookie env support, updated .env.example, and finalized README.md.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Abdelaziz Mohamed
+Tool: Antigravity
+Related Requirement: PAY-01, PAY-03, ITN-21, GEN-08, GEN-09, GEN-10, REF, Evaluation Pack
+
+Prompt:
+Test the deployed Passportly application end-to-end in the browser, fix all reported bugs (payment resume 409 deadlock, itinerary clone 500 on missing images, uploads CORP header, modal portal for reporting, hotel refund notification link, duplicate title, missing index redirects), and create evaluation seed/reset/live-prep scripts matching SP1_Final_Evaluation_Student_Pack.xlsx with real Stripe test transactions in EGP.
+
+How the output was used:
+Verified deployed flows end-to-end, fixed the 7 identified backend/frontend defects, added eval:seed, eval:reset, and eval:live-prep database scripts with real Stripe test payments, and verified lint, typecheck, build, and unit tests.
 ================================================

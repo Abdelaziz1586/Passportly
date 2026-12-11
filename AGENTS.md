@@ -1,7 +1,7 @@
 # AGENTS.md — Engineering & Architecture Guide for AI Agents
 
 This repository is the **Travel Planning and Booking Platform (Passportly)** for **Software Project I (Winter 2026)**.
-Every AI coding agent (Codex, Antigravity, Cursor, Copilot, etc.) working in this repository **must** follow these rules strictly so you never break existing architecture, security, concurrency, or grading requirements.
+Every AI coding agent (Claude Code, Codex, Antigravity, Cursor, Copilot, etc.) working in this repository **must** follow these rules strictly so you never break existing architecture, security, concurrency, or grading requirements.
 
 ---
 
@@ -9,6 +9,8 @@ Every AI coding agent (Codex, Antigravity, Cursor, Copilot, etc.) working in thi
 
 ```text
 .
+├── .claude/
+│   └── rules/                        # Claude Code modular workflow & repo rules
 ├── backend/                          # NestJS 11 + Mongoose 9 + Swagger REST API (Milestone 1 active)
 │   ├── data/reference/               # Official reference CSVs (Countries, Cities, Airports, Attractions)
 │   └── src/
@@ -32,12 +34,13 @@ Every AI coding agent (Codex, Antigravity, Cursor, Copilot, etc.) working in thi
 │           ├── reports/              # Content reporting (POST /api/reports)
 │           ├── audit-logs/           # @Global() AuditLogsService + AuditLog schema
 │           └── uploads/              # @Global() UploadsService (image MIME/size validation & disk storage)
-├── frontend/                         # Milestone 2 (Next.js App Router + TypeScript) — do NOT build unless asked
+├── frontend/                         # Milestone 2 (Next.js App Router + TypeScript + Tailwind v4, port 3001)
 ├── docs/
-│   ├── requirements/
-│   │   ├── jira-endpoints-import.csv # Jira CSV import source for all 126 endpoints
-│   │   └── endpoint-assignments.md   # SCRUM-7..SCRUM-132 ownership mapping across 7 developers
+│   ├── requirements/                 # Official requirements & traceability docs (tasks tracked on GitHub Projects)
 │   └── api/
+├── AGENTS.md                         # Shared engineering & architecture guide for AI agents
+├── CLAUDE.md                         # Claude Code primary project instructions
+├── GEMINI.md                         # Gemini CLI project instructions (imports AGENTS.md)
 ├── AI_PROMPTS.txt                    # Mandatory AI prompt log (Section 11.1)
 ├── .env.example                      # Required env vars template (NEVER commit .env)
 └── README.md
@@ -125,14 +128,14 @@ All enums live in `backend/src/common/enums/index.ts`. Always import from there 
 
 ## 4. Team Ownership & Minimal-Conflict Boundaries
 
-Before editing a controller or service outside your assigned ticket, check `docs/requirements/endpoint-assignments.md`:
-- `SCRUM-7` – `SCRUM-21`: **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
-- `SCRUM-22` – `SCRUM-37`: **Youssef Sherif** (`admin`, `reports`, `notifications`)
-- `SCRUM-38` – `SCRUM-51`: **Mohamed Fady** (`airlines.controller.ts`, `flights.controller.ts`)
-- `SCRUM-52` – `SCRUM-69`: **Mohamed Ahmed** (`hotels.controller.ts`, review routes in `hotel-bookings.controller.ts`)
-- `SCRUM-70` – `SCRUM-88`: **Abdelrahman Ahmed** (`flight-bookings.controller.ts`, booking routes in `hotel-bookings.controller.ts`, `payments.controller.ts`)
-- `SCRUM-89` – `SCRUM-116`: **Ahmed Amer** (`itineraries.controller.ts`)
-- `SCRUM-117` – `SCRUM-132`: **Abdullah Emam** (`blog.controller.ts`)
+Before editing a controller or service outside your assigned GitHub Projects task/issue, verify module ownership across the 7-developer team:
+- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`; Frontend: core shell, `/`, `/login`, `/register`, `/profile`)
+- **Youssef Sherif** (`admin`, `reports`, `notifications`; Frontend: `/notifications`, report modal, `/admin/*`)
+- **Mohamed Fady** (Backend: `airlines.controller.ts`, `flights.controller.ts`; Frontend Milestone 2: `/bookings/*`, Stripe payments)
+- **Mohamed Ahmed** (`hotels.controller.ts`, review routes in `hotel-bookings.controller.ts`; Frontend: `/hotels/*`, `/moderator/hotel/*`)
+- **Abdelrahman Ahmed** (Backend: `flight-bookings.controller.ts`, booking routes in `hotel-bookings.controller.ts`, `payments.controller.ts`; Frontend Milestone 2: `/flights/*`, `/moderator/airline/*`)
+- **Ahmed Amer** (`itineraries.controller.ts`; Frontend: `/itineraries/*`)
+- **Abdullah Emam** (`blog.controller.ts`; Frontend: `/blog/*`)
 
 If you need cross-module service methods (e.g., `PaymentsService` confirming a `FlightBooking` or `ItinerariesService` reusing hotel/flight search), import the exported module cleanly rather than injecting foreign Mongoose models directly where a clean service helper belongs, and avoid circular module dependencies (`forwardRef` only as a last resort).
 
@@ -142,24 +145,53 @@ If you need cross-module service methods (e.g., `PaymentsService` confirming a `
 
 - `backend/tsconfig.json` uses `"module": "nodenext"` and `"strictNullChecks": true`.
 - ESLint enforces `@typescript-eslint` type-checked rules (`no-unsafe-assignment`, `no-unsafe-member-access`, etc.). Avoid `any`; type Express requests, Mongoose lean objects, and error catches explicitly.
-- **Before finishing any ticket or opening a PR**, run from `backend/`:
+- **Before finishing any backend ticket or opening a PR**, run from `backend/`:
   ```bash
   npm run lint
   npm run build
   npm test
   ```
-- Verify your endpoints in Swagger UI at `http://localhost:3000/api/docs` (`npm run start:dev`).
+- **Before finishing any frontend ticket or opening a PR**, run from `frontend/`:
+  ```bash
+  npm run lint
+  npm run typecheck
+  npm run build
+  ```
+- Verify your endpoints in Swagger UI at `http://localhost:3000/api/docs` (`npm run start:dev`), and frontend at `http://localhost:3001` (`npm run dev`).
 
 ---
 
-## 6. Git, Jira Automation & AI Log Workflow
+## 5.1 Frontend Theme, Color Scheme & Consistency Rules (Milestone 2)
 
-1. **Never work on `main`.** Always branch from updated `develop`:
+Every developer and AI agent working in `frontend/` **must** follow the exact same design system so the entire platform stays visually consistent and can be re-themed from one file:
+- **Single Source of Truth (`frontend/src/app/globals.css` + `frontend/src/config/theme.ts`):**
+  - **Brand Primary (Ocean Teal):** `--color-primary` (`#0F766E`), `--color-primary-hover` (`#115E59`), `--color-primary-soft` (`#F0FDFA`)
+  - **Brand Accent (Sunset Coral):** `--color-accent` (`#EA580C`), `--color-accent-hover` (`#C2410C`), `--color-accent-soft` (`#FFF7ED`)
+  - **Surfaces & Text:** `--color-bg` (`#F8FAFC`), `--color-surface` (`#FFFFFF`), `--color-surface-muted` (`#F1F5F9`), `--color-border` (`#E2E8F0`), `--color-text` (`#0F172A`), `--color-text-muted` (`#475569`), `--color-text-subtle` (`#64748B`)
+  - **Semantic Statuses:** `--color-success*`, `--color-warning*`, `--color-danger*`, `--color-info*`
+- **NEVER hardcode hex colors or raw Tailwind palette classes** (e.g., `bg-teal-700`, `bg-blue-600`, `text-gray-500`) inside components or pages. **ALWAYS** use semantic classes (`bg-primary`, `hover:bg-primary-hover`, `bg-accent`, `bg-bg`, `bg-surface`, `bg-surface-muted`, `border-border`, `text-text`, `text-text-muted`, `bg-danger-soft`, `text-danger`, etc.).
+- **Reuse Shared Primitives:** Import UI primitives (`Button`, `Input`, `Select`, `Textarea`, `Card`, `Badge`, `Alert`, `ErrorBanner`, `Modal`, `ConfirmDialog`, `Pagination`, `PageLoading`, `EmptyState`, `useToast`) from `@/components/ui`, status badge mappers from `@/config/theme`, and `apiFetch` / `serverApiFetch` from `@/lib/api/client` and `@/lib/api/server` (`credentials: 'include'`, never `localStorage`/`sessionStorage` for tokens).
+- **Rendering Strategy & UX States:** Follow PDF Section 9 rendering strategies (ISR/Static for published blog posts, author pages, and public itinerary details; Dynamic SSR for search/bookings/itinerary editor/dashboards; Client Components for interactive controls). Always include loading, error, empty states, and `<ConfirmDialog />` before destructive actions.
+
+---
+
+## 6. Git, GitHub Projects, Branching & AI Log Workflow
+
+1. **GitHub Projects (Replaces Jira):** All tasks and features are tracked on **GitHub Projects** (GitHub Issues/items), not Jira. Do not use legacy `SCRUM-*` identifiers on new branches, commits, or PRs.
+2. **Never work on `main` (or commit features directly to `develop`):** Always branch fresh from updated `develop`:
    ```bash
    git checkout develop
    git pull origin develop
-   git checkout -b feature/SCRUM-<N>-<REQ-ID>-<short-description>
+   git checkout -b feature/<issue-or-task-id>-<short-description>
    ```
-2. **Include `SCRUM-<N>`** in your branch name and PR title so the connected GitHub-to-Jira automation transitions your ticket (`To Do` → `In Progress` on branch create, `In Review` on PR open, `Done` on merge).
-3. Use Conventional Commits: `feat(flights): implement search (SCRUM-44, FLT-11)`.
-4. **Update `AI_PROMPTS.txt`** whenever AI materially contributed to a task, using the exact Section 11.1 format (`Date`, `Student`, `Tool`, `Related Requirement`, `Prompt`, `How the output was used`).
+3. **One Task = One Independent Branch (Default Rule):** Every task on GitHub Projects **must** be implemented independently on its own singular branch cut cleanly from `develop`.
+4. **Sole Exception for Combining Tasks:** Combining multiple tasks into a single branch is allowed **only** when those tasks are **closely related and directly depend on each other** (cannot reasonably be built or reviewed separately).
+5. **Strict PR Cardinality (Never Overload Features):**
+   - `N` independent tasks/features → `N` independent branches → `N` separate PRs into `develop`.
+   - `1` combined group of closely related, dependent tasks → `1` single branch → `1` single PR into `develop` (covering only that tightly coupled group).
+   - **NEVER** stack, chain, or overload unrelated features on top of each other in one branch or PR.
+6. **Commits, PR Linking & Branch Cleanup:**
+   - Use Conventional Commits referencing the GitHub Issue/Task ID (e.g., `feat(flights): implement search (#44)`).
+   - Link all covered tasks in the PR title/body (e.g., `Closes #44`, or `Closes #44, Closes #45` for a valid combined dependent group) so GitHub Projects automation updates task status.
+   - Delete merged feature branches after merging so only `main` and `develop` remain long-lived.
+7. **Update `AI_PROMPTS.txt`** whenever AI materially contributed to a task, using the exact Section 11.1 format (`Date`, `Student`, `Tool`, `Related Requirement`, `Prompt`, `How the output was used`).

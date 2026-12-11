@@ -12,6 +12,7 @@ import {
   AvailabilityFieldsDto,
   CreateRoomDto,
   DateRangeDto,
+  HotelPaginationDto,
   StayQueryDto,
   UpdateRoomDto,
 } from './dto/hotel.dto';
@@ -69,6 +70,32 @@ export class HotelInventoryService {
         'Adult and child capacity cannot exceed maxOccupancy',
       );
     }
+  }
+
+  /** Includes inactive inventory for the assigned moderator; public hotel summaries do not. */
+  async listManagedRooms(
+    hotelId: string,
+    query: HotelPaginationDto,
+    user: AuthenticatedUser,
+  ) {
+    const hotel = await this.access.managedHotel(hotelId, user);
+    const { page, limit, skip } = pagination(query.page, query.limit);
+    const sortBy = query.sortBy ?? 'name';
+    if (!['name', 'createdAt', 'basePricePerNight'].includes(sortBy))
+      throw new BadRequestException('Unsupported room sort field');
+    const [data, total] = await Promise.all([
+      this.rooms
+        .find({ hotel: hotel._id })
+        .select(
+          'name roomType description numberOfBeds bedConfiguration maxOccupancy maxAdults maxChildren basePricePerNight currency amenities totalUnits isActive',
+        )
+        .sort({ [sortBy]: query.sortOrder === 'desc' ? -1 : 1, _id: 1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      this.rooms.countDocuments({ hotel: hotel._id }),
+    ]);
+    return paged(data, total, page, limit);
   }
 
   async createRoom(

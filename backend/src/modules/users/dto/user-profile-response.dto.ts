@@ -67,6 +67,9 @@ export class UserProfileResponseDto {
   @ApiProperty({ example: true })
   isEmailVerified: boolean;
 
+  @ApiProperty({ example: true })
+  emailNotificationsEnabled: boolean;
+
   @ApiProperty({ example: false })
   mustChangePassword: boolean;
 

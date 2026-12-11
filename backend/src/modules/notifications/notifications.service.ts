@@ -2,11 +2,15 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, isValidObjectId, Model, Types } from 'mongoose';
 import { NotificationType } from '../../common/enums';
+import { MailService } from '../mail/mail.service';
+import { User, UserDocument } from '../users/schemas/user.schema';
 import { ListNotificationsQueryDto } from './dto/list-notifications-query.dto';
 import { MarkAllNotificationsReadResponseDto } from './dto/mark-all-read-response.dto';
 import {
@@ -34,9 +38,16 @@ type LeanNotification = {
 
 @Injectable()
 export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
   constructor(
     @InjectModel(Notification.name)
     readonly notificationModel: Model<NotificationDocument>,
+    @Optional()
+    @InjectModel(User.name)
+    private readonly userModel?: Model<UserDocument>,
+    @Optional()
+    private readonly mailService?: MailService,
   ) {}
 
   async createNotification(
@@ -60,13 +71,92 @@ export class NotificationsService {
         ? new Types.ObjectId(params.relatedEntityId)
         : undefined,
     };
+
+    let created: NotificationDocument;
     if (session) {
-      const [created] = await this.notificationModel.create([payload], {
+      const [doc] = await this.notificationModel.create([payload], {
         session,
       });
-      return created;
+      created = doc;
+    } else {
+      created = await this.notificationModel.create(payload);
     }
-    return this.notificationModel.create(payload);
+
+    // Fire-and-forget email notification so SMTP latency/failure never disrupts bookings or transactions.
+    void this.dispatchEmailNotification(params);
+
+    return created;
+  }
+
+  private resolveActionPath(
+    relatedEntityType?: string,
+    relatedEntityId?: string | Types.ObjectId,
+  ): string {
+    if (!relatedEntityType || !relatedEntityId) {
+      return '/notifications';
+    }
+    const id = encodeURIComponent(String(relatedEntityId));
+    switch (relatedEntityType) {
+      case 'FlightBooking':
+        return `/bookings/flights/${id}`;
+      case 'HotelBooking':
+        return `/bookings/hotels/${id}`;
+      case 'Flight':
+        return `/flights/${id}`;
+      case 'Hotel':
+        return `/hotels/${id}`;
+      case 'Itinerary':
+        return `/itineraries/${id}`;
+      case 'BlogPost':
+        return `/blog/${id}`;
+      default:
+        return '/notifications';
+    }
+  }
+
+  private async dispatchEmailNotification(params: {
+    recipient: string | Types.ObjectId;
+    type: NotificationType;
+    title: string;
+    message: string;
+    relatedEntityType?: string;
+    relatedEntityId?: string | Types.ObjectId;
+  }): Promise<void> {
+    if (!this.mailService || !this.userModel) {
+      return;
+    }
+
+    try {
+      const user = await this.userModel
+        .findById(params.recipient)
+        .select('email firstName emailNotificationsEnabled')
+        .lean<{
+          email?: string;
+          firstName?: string;
+          emailNotificationsEnabled?: boolean;
+        } | null>();
+
+      if (!user?.email || user.emailNotificationsEnabled === false) {
+        return;
+      }
+
+      await this.mailService.sendNotificationEmail({
+        to: user.email,
+        firstName: user.firstName,
+        type: params.type,
+        title: params.title,
+        message: params.message,
+        actionPath: this.resolveActionPath(
+          params.relatedEntityType,
+          params.relatedEntityId,
+        ),
+      });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.warn(
+        `Email notification dispatch skipped for ${String(params.recipient)}: ${msg}`,
+      );
+    }
   }
 
   /**

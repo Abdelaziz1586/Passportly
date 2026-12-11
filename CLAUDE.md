@@ -1,22 +1,30 @@
 # CLAUDE.md — Project Instructions for Claude Code & AI Assistants
 
 You are working on **Passportly** (Travel Planning and Booking Platform — GIU Software Project I, Winter 2026).
-Read this entire file before editing any code. It defines the exact architecture, security invariants, schemas, and verification steps so changes integrate cleanly without breaking teammates' work.
+This is **Claude Code's primary project instruction file** (working alongside modular rules under `.claude/rules/`). Read this entire file before editing any code. It defines the exact architecture, security invariants, schemas, and verification steps so changes integrate cleanly without breaking teammates' work.
 
 ---
 
 ## 1. Tech Stack & Commands
 
 - **Backend (`backend/`):** NestJS 11 (`@nestjs/common ^11`), Mongoose 9 (`@nestjs/mongoose`), MongoDB Atlas (`passportly` DB), Swagger (`@nestjs/swagger`), `class-validator`, `class-transformer`, `passport-jwt`, `bcryptjs`, `cookie-parser`, `@nestjs/schedule`, `stripe` (test mode), `@nestjs/axios` (FXRatesAPI).
-- **Frontend (`frontend/`):** Reserved for Milestone 2 (Next.js App Router + TypeScript). Do **not** scaffold or modify `frontend/` during Milestone 1 unless explicitly requested.
+- **Frontend (`frontend/`):** Milestone 2 — Next.js 15 (App Router + TypeScript + Tailwind CSS v4) running on port `3001`, styled with centralized CSS-variable design tokens (`frontend/src/app/globals.css`) and shared components (`frontend/src/components/ui/`).
 
-### Essential Commands (run inside `backend/`)
+### Essential Commands
+Inside `backend/`:
 ```bash
 npm run start:dev   # Start NestJS API + Swagger UI at http://localhost:3000/api/docs
 npm run seed        # Seed default ADMIN user + reference CSVs from backend/data/reference/
 npm run lint        # ESLint with --fix (strict @typescript-eslint type-checked rules)
 npm run build       # TypeScript / NestJS build check
 npm test            # Jest unit tests
+```
+Inside `frontend/`:
+```bash
+npm run dev         # Start Next.js frontend at http://localhost:3001
+npm run lint        # ESLint check
+npm run typecheck   # TypeScript check (tsc --noEmit)
+npm run build       # Next.js production build check
 ```
 
 ---
@@ -110,16 +118,23 @@ All Mongoose schemas are already implemented and registered. **Reuse them — do
 - Embedded media subdocument: `backend/src/common/schemas/media-item.schema.ts` + `UploadsService.saveImage()`
 - Module schemas live under `backend/src/modules/<module>/schemas/`
 
-### 7-Person Task Ownership (see `docs/requirements/endpoint-assignments.md`)
-- `SCRUM-7` – `SCRUM-21`: **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`)
-- `SCRUM-22` – `SCRUM-37`: **Youssef Sherif** (`admin`, `reports`, `notifications`)
-- `SCRUM-38` – `SCRUM-51`: **Mohamed Fady** (`airlines`, `flights`)
-- `SCRUM-52` – `SCRUM-69`: **Mohamed Ahmed** (`hotels`, `reviews`)
-- `SCRUM-70` – `SCRUM-88`: **Abdelrahman Ahmed** (`flight-bookings`, `hotel-bookings`, `payments`)
-- `SCRUM-89` – `SCRUM-116`: **Ahmed Amer** (`itineraries`)
-- `SCRUM-117` – `SCRUM-132`: **Abdullah Emam** (`blog`)
+### 7-Person Module Ownership (tasks tracked on GitHub Projects)
+- **Abdelaziz Mohamed** (`auth`, `users`, `reference-data`; Frontend: core shell, `/`, `/login`, `/register`, `/profile`)
+- **Youssef Sherif** (`admin`, `reports`, `notifications`; Frontend: `/notifications`, report modal, `/admin/*`)
+- **Mohamed Fady** (Backend: `airlines`, `flights`; Frontend Milestone 2: `/bookings/*`, Stripe payments)
+- **Mohamed Ahmed** (`hotels`, `reviews`; Frontend: `/hotels/*`, `/moderator/hotel/*`)
+- **Abdelrahman Ahmed** (Backend: `flight-bookings`, `hotel-bookings`, `payments`; Frontend Milestone 2: `/flights/*`, `/moderator/airline/*`)
+- **Ahmed Amer** (`itineraries`; Frontend: `/itineraries/*`)
+- **Abdullah Emam** (`blog`; Frontend: `/blog/*`)
 
-Only edit files owned by the current ticket/module unless a small shared export in another module's service is needed (and keep module imports clean with no circular dependencies).
+---
+
+## 4.1 Frontend Theme & Consistency (Same Color Scheme Across All Pages)
+- **Single Source of Truth:** All colors, fonts, radii, and shadows live in `frontend/src/app/globals.css` (`Ocean Teal` primary `#0F766E`, `Sunset Coral` accent `#EA580C`, slate surfaces/text `#F8FAFC`/`#FFFFFF`/`#0F172A`, semantic status colors) and `frontend/src/config/theme.ts`.
+- **Never hardcode hex values or raw Tailwind color names** (like `bg-blue-600`, `text-gray-500`) in components. Always use semantic tokens (`bg-primary`, `bg-accent`, `bg-surface`, `bg-bg`, `text-text`, `text-text-muted`, `border-border`, `bg-danger-soft`, etc.) and reuse `@/components/ui` primitives so global theme changes propagate everywhere from one edit.
+- Use `apiFetch` / `serverApiFetch` (`credentials: 'include'`) and never store auth tokens in `localStorage`/`sessionStorage`.
+
+Only edit files owned by the current GitHub Projects task/module unless a small shared export in another module's service is needed (and keep module imports clean with no circular dependencies).
 
 ---
 
@@ -131,8 +146,12 @@ Only edit files owned by the current ticket/module unless a small shared export 
    ```bash
    npm run lint && npm run build && npm test
    ```
-4. **Git & Jira Workflow:**
+4. **Git & GitHub Projects Workflow:**
+   - All tasks live on **GitHub Projects** (replacing Jira — do not use legacy `SCRUM-*` IDs).
    - Never commit `.env` or secrets.
-   - Never work on `main`. Branch from `develop`: `git checkout -b feature/SCRUM-<N>-<REQ-ID>-<description>`.
-   - Include `SCRUM-<N>` in the branch name and PR title so Jira automation transitions the ticket (`To Do` → `In Progress` → `In Review` → `Done`).
+   - Never work on `main` (or commit features directly to `develop`). Always branch fresh from updated `develop`: `git checkout -b feature/<task-id>-<short-description>`.
+   - **One Task = One Independent Branch:** Every task on GitHub Projects must be implemented independently on **1 singular branch**.
+   - **Only Allowed Exception:** Tasks may be combined into 1 branch **only** if they are closely related and directly depend on each other.
+   - **PR Cardinality (Do Not Overload Features):** Open **1 PR per combined closely-related feature group** or **N PRs for N independent features** into `develop` — never overload or stack unrelated features on top of each other.
+   - Link GitHub Issue/Task IDs in commits (e.g., `feat(flights): implement search (#44)`) and PRs (`Closes #<id>`), and remove feature branches after merge so only `main` and `develop` remain.
 5. **AI Prompt Log:** Append material prompts used to `AI_PROMPTS.txt` following the Section 11.1 template.

@@ -574,11 +574,17 @@ export class AuthService {
       'jwt.cookieSecure',
       false,
     );
+    const cookieSameSite = this.configService.get<'lax' | 'strict' | 'none'>(
+      'jwt.cookieSameSite',
+      'lax',
+    );
+    const cookieDomain = this.configService.get<string>('jwt.cookieDomain');
     return {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: cookieSameSite,
       secure: cookieSecure,
       path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
     };
   }
 

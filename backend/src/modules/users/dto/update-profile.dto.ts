@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  IsBoolean,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -89,4 +90,13 @@ export class UpdateProfileDto {
     message: 'preferredCurrency must be a 3-letter ISO currency code',
   })
   preferredCurrency?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'Whether to receive email notifications for booking updates, refunds, and system alerts',
+  })
+  @IsOptional()
+  @IsBoolean()
+  emailNotificationsEnabled?: boolean;
 }

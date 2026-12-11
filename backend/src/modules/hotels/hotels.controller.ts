@@ -107,6 +107,21 @@ export class HotelsController {
 
   @ApiCookieAuth()
   @Roles(Role.ADMIN, Role.HOTEL_MODERATOR)
+  @Get(':id/rooms/management')
+  @ApiOperation({
+    summary:
+      'HTL-03, HTL-05: List active and inactive rooms for assigned hotel management',
+  })
+  listManagedRooms(
+    @Param('id') id: string,
+    @Query() query: HotelPaginationDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.inventory.listManagedRooms(id, query, user);
+  }
+
+  @ApiCookieAuth()
+  @Roles(Role.ADMIN, Role.HOTEL_MODERATOR)
   @Patch(':id/rooms/:roomId')
   @ApiOperation({ summary: 'HTL-05: Update room details or pricing' })
   updateRoom(

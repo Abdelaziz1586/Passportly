@@ -47,6 +47,7 @@ type LeanUserProfile = {
   role: Role;
   status: AccountStatus;
   isEmailVerified: boolean;
+  emailNotificationsEnabled?: boolean;
   mustChangePassword?: boolean;
   lastLoginAt?: Date;
   suspendedAt?: Date;
@@ -182,6 +183,9 @@ export class UsersService {
       }
       setFields.preferredCurrency = currency;
     }
+    if (dto.emailNotificationsEnabled !== undefined) {
+      setFields.emailNotificationsEnabled = dto.emailNotificationsEnabled;
+    }
 
     const updateOps: Record<string, unknown> = {};
     if (Object.keys(setFields).length > 0) {
@@ -266,6 +270,11 @@ export class UsersService {
       'jwt.cookieSecure',
       false,
     );
+    const cookieSameSite = this.configService.get<'lax' | 'strict' | 'none'>(
+      'jwt.cookieSameSite',
+      'lax',
+    );
+    const cookieDomain = this.configService.get<string>('jwt.cookieDomain');
 
     return {
       response: {
@@ -276,9 +285,10 @@ export class UsersService {
       cookieName,
       clearCookieOptions: {
         httpOnly: true,
-        sameSite: 'lax',
+        sameSite: cookieSameSite,
         secure: cookieSecure,
         path: '/',
+        ...(cookieDomain ? { domain: cookieDomain } : {}),
       },
     };
   }
@@ -349,6 +359,7 @@ export class UsersService {
       role: user.role,
       status: user.status,
       isEmailVerified: user.isEmailVerified,
+      emailNotificationsEnabled: user.emailNotificationsEnabled !== false,
       mustChangePassword: Boolean(user.mustChangePassword),
       ...(user.lastLoginAt !== undefined
         ? { lastLoginAt: user.lastLoginAt }
