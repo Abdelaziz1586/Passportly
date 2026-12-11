@@ -1245,6 +1245,19 @@ How the output was used:
 Append an itinerary day. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-31 (#161, ITN-05, ITN-07, ITN-08, ITN-10, ITN-12, GEN-08)
+
+Prompt:
+Implement the day-by-day itinerary and activity editor independently from develop, including day reordering, reference-city selection, activity images and destructive-action confirmation.
+
+How the output was used:
+Created dynamic SSR itinerary detail/edit routes and a client editor. Added day/activity CRUD forms, reference city and attraction choices, time-range validation, accessible move-day controls, image upload/removal, confirmation dialogs and authoritative refetching so renumbered days, dates and cities reflect backend results. Added links to independent budget, search and booking/export tabs under the itinerary workspace.
+================================================
+
 
 ================================================
 Date: 2026-11-19
