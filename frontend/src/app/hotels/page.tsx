@@ -24,7 +24,23 @@ export default async function HotelsPage({
 }) {
   const params = await searchParams;
   const query = readHotelSearch(params);
-  const searched = Object.keys(params).length > 0;
+  // Pre-filled destination links (e.g. /hotels?search=Egypt from Home) should populate
+  // the destination input without triggering premature check-in/check-out validation errors.
+  const hasExplicitSearch =
+    Boolean(query.checkIn) ||
+    Boolean(query.checkOut) ||
+    Boolean(params.checkIn) ||
+    Boolean(params.checkOut) ||
+    Boolean(params.checkInDate) ||
+    Boolean(params.checkOutDate) ||
+    Boolean(params.guests) ||
+    Boolean(params.rooms) ||
+    Boolean(params.starRating) ||
+    Boolean(params.minPrice) ||
+    Boolean(params.maxPrice) ||
+    Boolean(params.minRating) ||
+    Boolean(params.amenities);
+  const searched = hasExplicitSearch;
   const errors = searched ? validateHotelSearch(query) : {};
   let results: HotelSearchPage | null = null;
   let error: string | null = null;

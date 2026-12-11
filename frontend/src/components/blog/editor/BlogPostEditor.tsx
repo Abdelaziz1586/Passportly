@@ -341,11 +341,18 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
                 : 'Your draft is saved in My Posts.',
         });
 
+        await fetch('/api/revalidate/blog', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postId: created.id, authorId: user?.id }),
+        }).catch(() => undefined);
+
         router.push(
           targetStatus === PostStatus.PUBLISHED && failedUploads === 0
             ? `/blog/${created.id}`
             : `/blog/${created.id}/edit`,
         );
+        router.refresh();
       } else if (postId) {
         const updated = await blogApi.updatePost(postId, {
           title: trimmedTitle,
@@ -355,12 +362,20 @@ export function BlogPostEditor({ mode, postId, initialPost }: BlogPostEditorProp
           tags,
         });
         setStatus(updated.status);
+        await fetch('/api/revalidate/blog', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ postId: updated.id, authorId: user?.id }),
+        }).catch(() => undefined);
         toast({
           variant: 'success',
           title:
             targetStatus === PostStatus.PUBLISHED ? 'Changes published!' : 'Draft updated!',
           description: 'Your blog post changes have been saved.',
         });
+        router.push(
+          targetStatus === PostStatus.PUBLISHED ? `/blog/${updated.id}` : '/blog/mine',
+        );
         router.refresh();
       }
     } catch (err) {

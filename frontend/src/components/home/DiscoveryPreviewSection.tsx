@@ -141,7 +141,9 @@ export function DiscoveryPreviewSection({
                   </CardHeader>
                   <div className="flex items-center justify-between text-xs text-text-subtle">
                     <span>{post.authorName || 'Passportly Traveler'}</span>
-                    <span>{post.likesCount} likes</span>
+                    <span>
+                      {post.likesCount} {post.likesCount === 1 ? 'like' : 'likes'}
+                    </span>
                   </div>
                 </Card>
               </Link>

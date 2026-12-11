@@ -44,6 +44,8 @@ import {
 } from '@/lib/api/bookings';
 import { getErrorMessage } from '@/lib/api/client';
 
+const PRIMARY_GUEST_NAME_REGEX = /^\p{L}[\p{L}\p{M} '.-]*$/u;
+
 interface RoomDraft {
   key: string;
   roomId: string;
@@ -164,8 +166,16 @@ export function HotelCheckoutWorkspace() {
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
+  const [guestNameError, setGuestNameError] = React.useState<string | null>(null);
   const [createdBooking, setCreatedBooking] = React.useState<HotelBookingResponse | null>(null);
   const [isHoldExpired, setIsHoldExpired] = React.useState(false);
+  const errorBannerRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (submitError) {
+      errorBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [submitError]);
 
   React.useEffect(() => {
     if (!user) return;
@@ -282,6 +292,14 @@ export function HotelCheckoutWorkspace() {
       setSubmitError('Primary guest name and email are required.');
       return;
     }
+    if (!PRIMARY_GUEST_NAME_REGEX.test(primaryGuestName.trim())) {
+      const msg =
+        'Full name must start with a letter and may only contain letters, spaces, apostrophes, dots, and hyphens (no numbers).';
+      setGuestNameError(msg);
+      setSubmitError(msg);
+      return;
+    }
+    setGuestNameError(null);
 
     let totalAdults = 0;
     const roomsPayload: HotelRoomSelectionInput[] = [];
@@ -455,7 +473,9 @@ export function HotelCheckoutWorkspace() {
         <div className="space-y-6 lg:col-span-2">
           {!createdBooking ? (
             <form onSubmit={handleCreateHold} className="space-y-6">
-              <ErrorBanner message={submitError} title="Reservation hold could not be placed" />
+              <div ref={errorBannerRef}>
+                <ErrorBanner message={submitError} title="Reservation hold could not be placed" />
+              </div>
 
               <Card className="space-y-4">
                 <CardHeader className="mb-0">
@@ -610,7 +630,12 @@ export function HotelCheckoutWorkspace() {
                     required
                     placeholder="Layla Hassan"
                     value={primaryGuestName}
-                    onChange={(e) => setPrimaryGuestName(e.target.value)}
+                    error={guestNameError ?? undefined}
+                    hint="Letters, spaces, apostrophes, dots, and hyphens only"
+                    onChange={(e) => {
+                      setPrimaryGuestName(e.target.value);
+                      if (guestNameError) setGuestNameError(null);
+                    }}
                   />
                   <Input
                     label="Email Address"
@@ -638,6 +663,10 @@ export function HotelCheckoutWorkspace() {
                   hint="Optional (up to 500 characters)"
                   onChange={(e) => setSpecialRequests(e.target.value)}
                 />
+
+                {submitError && (
+                  <ErrorBanner message={submitError} title="Please review your details" />
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                   <p className="text-xs text-text-muted">

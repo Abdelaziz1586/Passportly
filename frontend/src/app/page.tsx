@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Compass } from 'lucide-react';
 import {
   DiscoveryPreviewSection,
   PublicBlogPreview,
   PublicItineraryPreview,
 } from '@/components/home/DiscoveryPreviewSection';
+import { HeroAuthActions } from '@/components/home/HeroAuthActions';
 import { HeroSearchCard } from '@/components/home/HeroSearchCard';
 import { PlatformHighlights } from '@/components/home/PlatformHighlights';
-import { Badge, Button } from '@/components/ui';
+import { Badge } from '@/components/ui';
 import { BRAND } from '@/config/theme';
 import { serverApiFetch } from '@/lib/api/server';
 import { PaginatedResponse } from '@/types/api';
@@ -17,7 +17,9 @@ import { CountryItem } from '@/types/reference';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — Travel Planning & Booking Platform`,
+  title: {
+    absolute: `${BRAND.name} — Travel Planning & Booking Platform`,
+  },
   description:
     'Search flights and hotels, plan day-by-day itineraries with FX budgeting, and share travel stories on Passportly.',
 };
@@ -114,14 +116,7 @@ export default async function HomePage() {
             </h1>
             <p className="text-base text-text-muted">{BRAND.description}</p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link href="/register">
-              <Button variant="primary">Get Started</Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="outline">Sign In</Button>
-            </Link>
-          </div>
+          <HeroAuthActions />
         </div>
 
         <HeroSearchCard />

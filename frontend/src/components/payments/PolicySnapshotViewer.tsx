@@ -10,19 +10,49 @@ interface PolicyTier {
   refundPercentage?: number;
 }
 
+interface FlightLegBaggageSnapshot {
+  carryOnBagsIncluded?: number;
+  carryOnIncluded?: number;
+  carryOnMaxWeightKg?: number;
+  carryOnMaxDimensions?: string | null;
+  checkedBagsIncluded?: number;
+  checkedBagMaxWeightKg?: number;
+  extraBagFee?: number;
+  overweightFeePerKg?: number;
+  currency?: string;
+  notes?: string | null;
+}
+
+interface FlightLegCancellationSnapshot {
+  allowCancellation?: boolean;
+  tiers?: PolicyTier[];
+  freeCancellationHoursBeforeDeparture?: number;
+  cancellationFeePercentage?: number;
+  fixedCancellationFee?: number;
+  refundPercentageAfterCutoff?: number;
+  currency?: string;
+  termsText?: string | null;
+}
+
 interface FlightLegPolicy {
+  flightId?: string;
   flightNumber?: string;
   airlineName?: string;
   airlineIataCode?: string;
-  baggage?: {
-    carryOnIncluded?: number;
-    carryOnMaxWeightKg?: number;
-    checkedBagsIncluded?: number;
-    checkedBagMaxWeightKg?: number;
-    extraBagFee?: number;
-    currency?: string;
-  };
+  cabinClass?: string;
+  baggagePolicy?: FlightLegBaggageSnapshot;
+  baggage?: FlightLegBaggageSnapshot;
+  cancellationPolicy?: FlightLegCancellationSnapshot;
   cancellationTiers?: PolicyTier[];
+}
+
+function formatCabinBadge(cabin?: string): string | null {
+  if (!cabin) return null;
+  return cabin
+    .toLowerCase()
+    .split('_')
+    .map((part) => (part ? part[0].toUpperCase() + part.slice(1) : ''))
+    .join(' ');
 }
 
 export interface PolicySnapshotViewerProps {
@@ -55,11 +85,20 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
       return (
         <div className="space-y-4">
           {legs.map((leg, idx) => {
-            const tiers = asArray<PolicyTier>(leg.cancellationTiers);
-            const bag = leg.baggage;
+            const cancellationPolicy = leg.cancellationPolicy;
+            const tiers = asArray<PolicyTier>(
+              cancellationPolicy?.tiers ?? leg.cancellationTiers,
+            );
+            const bag = leg.baggagePolicy ?? leg.baggage;
+            const carryOnCount = bag?.carryOnBagsIncluded ?? bag?.carryOnIncluded ?? 1;
+            const checkedCount = bag?.checkedBagsIncluded ?? 0;
+            const cabinLabel = formatCabinBadge(leg.cabinClass);
+            const allowCancellation = cancellationPolicy?.allowCancellation ?? true;
+            const termsText = cancellationPolicy?.termsText ?? null;
+
             return (
               <div
-                key={`${leg.flightNumber ?? idx}-${idx}`}
+                key={`${leg.flightNumber ?? leg.flightId ?? idx}-${idx}`}
                 className="rounded-xl border border-border bg-bg p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -68,6 +107,11 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
                     {leg.airlineName ? ` — ${leg.airlineName}` : ''}
                     {leg.flightNumber ? ` (${leg.flightNumber})` : ''}
                   </h4>
+                  {cabinLabel && (
+                    <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-text-muted">
+                      {cabinLabel}
+                    </span>
+                  )}
                 </div>
 
                 {bag && (
@@ -77,16 +121,21 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
                       Baggage Allowance
                     </p>
                     <p>
-                      Carry-on: {bag.carryOnIncluded ?? 1} item(s)
+                      Carry-on: {carryOnCount} {carryOnCount === 1 ? 'bag' : 'bags'}
                       {bag.carryOnMaxWeightKg ? ` (up to ${bag.carryOnMaxWeightKg} kg)` : ''}
+                      {bag.carryOnMaxDimensions ? ` • Max ${bag.carryOnMaxDimensions}` : ''}
                     </p>
                     <p>
-                      Checked bags: {bag.checkedBagsIncluded ?? 0} included
+                      Checked bags: {checkedCount} included
                       {bag.checkedBagMaxWeightKg ? ` (max ${bag.checkedBagMaxWeightKg} kg each)` : ''}
                       {typeof bag.extraBagFee === 'number'
                         ? ` • Extra bag fee: ${bag.currency || 'USD'} ${bag.extraBagFee.toFixed(2)}`
                         : ''}
+                      {typeof bag.overweightFeePerKg === 'number' && bag.overweightFeePerKg > 0
+                        ? ` • Overweight: ${bag.currency || 'USD'} ${bag.overweightFeePerKg.toFixed(2)}/kg`
+                        : ''}
                     </p>
+                    {bag.notes && <p className="pt-1 text-text-subtle">{bag.notes}</p>}
                   </div>
                 )}
 
@@ -95,7 +144,11 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
                     <ShieldAlert className="h-3.5 w-3.5 text-accent" />
                     Cancellation & Refund Tiers
                   </p>
-                  {tiers.length > 0 ? (
+                  {!allowCancellation ? (
+                    <p className="text-text-muted">
+                      Cancellations are not permitted for this fare (non-refundable).
+                    </p>
+                  ) : tiers.length > 0 ? (
                     <ul className="space-y-1 text-text-muted">
                       {tiers.map((tier, tIdx) => (
                         <li key={tIdx} className="flex items-center justify-between gap-2">
@@ -111,6 +164,9 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
                   ) : (
                     <p className="text-text-muted">Non-refundable (0% refund upon cancellation).</p>
                   )}
+                  {termsText && (
+                    <p className="pt-1 whitespace-pre-line text-text-subtle">{termsText}</p>
+                  )}
                 </div>
               </div>
             );
@@ -124,10 +180,19 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
     const checkInTime = typeof policies.checkInTime === 'string' ? policies.checkInTime : null;
     const checkOutTime = typeof policies.checkOutTime === 'string' ? policies.checkOutTime : null;
     const cancellationPolicy = asRecord(policies.cancellationPolicy);
+    const allowCancellation =
+      typeof cancellationPolicy?.allowCancellation === 'boolean'
+        ? cancellationPolicy.allowCancellation
+        : true;
     const tiers = asArray<PolicyTier>(
       policies.cancellationTiers ?? cancellationPolicy?.tiers,
     );
-    const houseRules = typeof policies.houseRules === 'string' ? policies.houseRules : null;
+    const houseRules =
+      typeof policies.houseRules === 'string'
+        ? policies.houseRules
+        : typeof cancellationPolicy?.termsText === 'string'
+          ? cancellationPolicy.termsText
+          : null;
 
     return (
       <div className="space-y-4">
@@ -157,7 +222,11 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
             <ShieldAlert className="h-3.5 w-3.5 text-accent" />
             Hotel Cancellation & Refund Tiers
           </p>
-          {tiers.length > 0 ? (
+          {!allowCancellation ? (
+            <p className="text-text-muted">
+              Cancellations are not permitted for this reservation (non-refundable).
+            </p>
+          ) : tiers.length > 0 ? (
             <ul className="space-y-1 text-text-muted">
               {tiers.map((tier, idx) => (
                 <li key={idx} className="flex items-center justify-between gap-2">
@@ -177,7 +246,7 @@ export function PolicySnapshotViewer({ bookingType, policies }: PolicySnapshotVi
           <div className="rounded-lg border border-border bg-bg p-3.5 text-xs space-y-1">
             <p className="flex items-center gap-1.5 font-semibold text-text">
               <FileText className="h-3.5 w-3.5 text-primary" />
-              Property Rules
+              Property Rules & Terms
             </p>
             <p className="whitespace-pre-line text-text-muted">{houseRules}</p>
           </div>

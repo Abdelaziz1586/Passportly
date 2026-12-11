@@ -72,6 +72,7 @@ export function MyItineraries({
             {result.items.map((plan) => (
               <Card key={plan._id} className="flex flex-col gap-3">
                 <Badge
+                  className="self-start"
                   variant={
                     plan.visibility === ItineraryVisibility.PUBLIC
                       ? "success"

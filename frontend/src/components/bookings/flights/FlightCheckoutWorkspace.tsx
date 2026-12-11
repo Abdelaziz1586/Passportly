@@ -652,10 +652,22 @@ export function FlightCheckoutWorkspace() {
                   </p>
                   <div className="pt-1 text-xs text-text-muted space-y-0.5">
                     <p>
-                      Departs: <span className="text-text">{formatAirportTimeDisplay(flight.departureTime)}</span>
+                      Departs:{' '}
+                      <span className="text-text">
+                        {formatAirportTimeDisplay(
+                          flight.departureTime,
+                          flight.departureAirport.timezone,
+                        )}
+                      </span>
                     </p>
                     <p>
-                      Arrives: <span className="text-text">{formatAirportTimeDisplay(flight.arrivalTime)}</span>
+                      Arrives:{' '}
+                      <span className="text-text">
+                        {formatAirportTimeDisplay(
+                          flight.arrivalTime,
+                          flight.arrivalAirport.timezone,
+                        )}
+                      </span>
                     </p>
                   </div>
                 </div>

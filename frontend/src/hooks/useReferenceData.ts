@@ -6,6 +6,8 @@ import { AirportItem, CityItem, CountryItem } from '@/types/reference';
 
 const FALLBACK_CURRENCIES = ['USD', 'EUR', 'GBP', 'EGP', 'AED', 'SAR', 'JPY'];
 
+const MAX_COUNTRIES_PAGE_SIZE = 100;
+
 export function useCountries(limit = 250) {
   const [countries, setCountries] = useState<CountryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -13,12 +15,46 @@ export function useCountries(limit = 250) {
 
   useEffect(() => {
     let active = true;
+    const pageSize = Math.max(1, Math.min(limit, MAX_COUNTRIES_PAGE_SIZE));
     setIsLoading(true);
-    referenceApi
-      .getCountries({ limit, sortBy: 'name', sortOrder: 'asc' })
-      .then((res) => {
+
+    async function loadAllCountries() {
+      const firstPage = await referenceApi.getCountries({
+        page: 1,
+        limit: pageSize,
+        sortBy: 'name',
+        sortOrder: 'asc',
+      });
+
+      const collected = [...firstPage.data];
+      const maxPages = Math.min(
+        firstPage.totalPages || 1,
+        Math.ceil(limit / pageSize),
+      );
+
+      if (maxPages > 1) {
+        const remaining = await Promise.all(
+          Array.from({ length: maxPages - 1 }, (_, idx) =>
+            referenceApi.getCountries({
+              page: idx + 2,
+              limit: pageSize,
+              sortBy: 'name',
+              sortOrder: 'asc',
+            }),
+          ),
+        );
+        for (const res of remaining) {
+          collected.push(...res.data);
+        }
+      }
+
+      return collected.slice(0, limit);
+    }
+
+    loadAllCountries()
+      .then((all) => {
         if (!active) return;
-        setCountries(res.data);
+        setCountries(all);
         setError(null);
       })
       .catch((err: unknown) => {

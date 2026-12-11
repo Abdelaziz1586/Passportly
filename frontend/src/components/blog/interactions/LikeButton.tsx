@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { Heart } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -15,12 +16,27 @@ export interface LikeButtonProps {
 }
 
 export function LikeButton({ postId, initialLikesCount }: LikeButtonProps) {
+  const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
 
   const [liked, setLiked] = React.useState(false);
   const [likesCount, setLikesCount] = React.useState(initialLikesCount);
   const [submitting, setSubmitting] = React.useState(false);
+
+  React.useEffect(() => {
+    setLikesCount(initialLikesCount);
+  }, [initialLikesCount]);
+
+  const revalidatePost = () => {
+    void fetch('/api/revalidate/blog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ postId }),
+    })
+      .then(() => router.refresh())
+      .catch(() => undefined);
+  };
 
   const canLike = isAuthenticated && user?.role === Role.REGISTERED_USER;
 
@@ -49,6 +65,7 @@ export function LikeButton({ postId, initialLikesCount }: LikeButtonProps) {
         const res = await blogApi.unlikePost(postId);
         setLiked(false);
         setLikesCount(res.likesCount);
+        revalidatePost();
         toast({
           variant: 'info',
           title: 'Like removed',
@@ -58,6 +75,7 @@ export function LikeButton({ postId, initialLikesCount }: LikeButtonProps) {
         const res = await blogApi.likePost(postId);
         setLiked(true);
         setLikesCount(res.likesCount);
+        revalidatePost();
         toast({
           variant: 'success',
           title: 'Story liked',

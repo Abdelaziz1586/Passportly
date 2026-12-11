@@ -15,7 +15,7 @@ import type { AirportItem } from '@/types/reference';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Search Flights | Passportly',
+  title: 'Search Flights',
   description:
     'Search one-way and round-trip flights across airport timezones, filter by cabin or stops, and compare fares.',
 };

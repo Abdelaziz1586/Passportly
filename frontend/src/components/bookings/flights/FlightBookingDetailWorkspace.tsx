@@ -37,6 +37,7 @@ import {
 } from '@/config/theme';
 import {
   cancelFlightBooking,
+  formatAirportTimeDisplay,
   formatCabinLabel,
   formatMoney,
   getFlightBookingDetails,
@@ -378,8 +379,14 @@ export function FlightBookingDetailWorkspace({ bookingId }: FlightBookingDetailW
                       : 'Destination'}
                   </p>
                   <div className="flex flex-wrap gap-4 text-xs text-text-muted">
-                    <span>Departs (UTC): {new Date(leg.departureTime).toLocaleString()}</span>
-                    <span>Arrives (UTC): {new Date(leg.arrivalTime).toLocaleString()}</span>
+                    <span>
+                      Departs:{' '}
+                      {formatAirportTimeDisplay(leg.departureTime, leg.departureAirport?.timezone)}
+                    </span>
+                    <span>
+                      Arrives:{' '}
+                      {formatAirportTimeDisplay(leg.arrivalTime, leg.arrivalAirport?.timezone)}
+                    </span>
                     {leg.seatNumbers.length > 0 && (
                       <span>Seats: {leg.seatNumbers.join(', ')}</span>
                     )}

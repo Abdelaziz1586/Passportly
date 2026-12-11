@@ -7,7 +7,7 @@ import { assignedRoomHotel } from "@/lib/api/hotel-room-management-server";
 import type { ManagedRoom } from "@/lib/api/hotel-room-management";
 import type { PaginatedResponse } from "@/types/api";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Hotel rooms | Passportly" };
+export const metadata: Metadata = { title: "Hotel rooms" };
 export default async function RoomsPage({
   searchParams,
 }: {

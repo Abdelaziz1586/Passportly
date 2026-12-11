@@ -212,17 +212,69 @@ export function formatCabinLabel(cabin: CabinClass | string): string {
   }
 }
 
-export function formatAirportTimeDisplay(time: AirportLocalTime | string | null | undefined): string {
+const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+export function formatUtcDateTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return iso;
+  return parsed.toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
+}
+
+export function formatAirportTimeDisplay(
+  time: AirportLocalTime | string | null | undefined,
+  timezone?: string | null,
+): string {
   if (!time) return '—';
-  if (typeof time === 'string') {
-    const parsed = new Date(time);
-    if (Number.isNaN(parsed.getTime())) return time;
-    return parsed.toLocaleString('en-US', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
+
+  const raw = typeof time === 'string' ? time.trim() : (time.local || time.utc || '').trim();
+  const effectiveTz = timezone || (typeof time === 'object' ? time.timezone : undefined);
+
+  // If the string already carries a non-UTC airport offset (e.g. "2027-06-15T15:30:00+01:00"),
+  // format its embedded airport wall-clock time strictly without browser timezone shift.
+  const offsetMatch =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?([+-]\d{2}:\d{2})$/.exec(raw);
+  if (offsetMatch) {
+    const [, year, month, day, hour, minute, offset] = offsetMatch;
+    const monthLabel = MONTH_SHORT[Number(month) - 1] ?? month;
+    const tzLabel = effectiveTz ? `${effectiveTz} (UTC${offset})` : `UTC${offset}`;
+    return `${monthLabel} ${Number(day)}, ${year}, ${hour}:${minute} ${tzLabel}`;
   }
-  return time.local || time.utc;
+
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return raw;
+
+  if (effectiveTz) {
+    try {
+      const formatted = parsed.toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: effectiveTz,
+      });
+      return `${formatted} (${effectiveTz})`;
+    } catch {
+      // Fallback to UTC below if timezone is unrecognized
+    }
+  }
+
+  return `${formatUtcDateTime(raw)} UTC`;
 }
 
 export async function getFlightDetails(flightId: string): Promise<PublicFlightDetails> {

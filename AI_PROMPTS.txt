@@ -2137,3 +2137,16 @@ Implement #146 [M2-16] Airline Moderator Flight Bookings List & Passenger Manife
 How the output was used:
 Created frontend/src/lib/api/airline-flight-bookings.ts (bookings list, JSON manifest preview, and authenticated CSV blob download helpers), FlightBookingsWorkspace.tsx (cabin availability cards, status-filtered bookings list, pagination, CSV/JSON manifest export & table preview), and Dynamic SSR AIRLINE_MODERATOR-guarded page/loading routes under frontend/src/app/moderator/airline/flights/[id]/bookings/. Verified with npm run lint, npm run typecheck, and npm run build inside frontend/.
 ================================================
+
+================================================
+Date: 2026-12-11
+Student: Abdelaziz Mohamed
+Tool: Antigravity (Gemini 4 Hydrogen)
+Related Requirement: Milestone 2 Full-Platform E2E Browser QA & Integration Fixes (Frontend + Cross-Module Verification)
+
+Prompt:
+Review and merge remaining Milestone 2 PRs, run an end-to-end real-browser QA pass across all public, traveler, moderator, and admin flows, report all problems found, and fix them cleanly.
+
+How the output was used:
+Reviewed and merged PRs #207-#212 (completing all 40 Milestone 2 issues into develop), executed full real-browser E2E QA across Passportly (public discovery, auth/profile, itineraries, blog, flights/hotels search & checkout, payments, reporting, admin console, and hotel/airline moderator portals), and fixed all verified frontend defects on branch fix/e2e-qa-fixes: paginated useCountries() within the backend limit<=100 bound; aligned PolicySnapshotViewer with backend FlightPolicySnapshot (baggagePolicy + cancellationPolicy.tiers) and hotel terms; fixed airport-local and UTC flight timestamp formatting across checkout, booking details, and booking lists; made Modal.tsx viewport-safe with internal scrolling; added /api/revalidate/blog on-demand ISR invalidation and post-edit redirect on BlogPostEditor; switched BookingPaymentWorkspace to @stripe/stripe-js/pure to prevent eager Stripe iframe occlusion and branched hotel vs flight policy copy; added inline primaryGuestName validation and visible error scrolling on HotelCheckoutWorkspace; fixed /hotels?search=<destination> pre-filled destination handling without premature date errors; added role-aware HeroAuthActions on Home; fixed duplicate "| Passportly" page titles, navbar 1280px layout, toast placement, itinerary visibility badge width, and pluralization nits. Verified with frontend lint, build, typecheck, and a full browser re-verification pass.
+================================================

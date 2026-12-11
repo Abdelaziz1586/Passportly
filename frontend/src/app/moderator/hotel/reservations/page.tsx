@@ -15,7 +15,7 @@ import {
 import type { AuthMeResponse } from "@/types/auth";
 import { Role } from "@/types/enums";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Hotel reservations | Passportly" };
+export const metadata: Metadata = { title: "Hotel reservations" };
 export default async function ReservationsPage({
   searchParams,
 }: {
