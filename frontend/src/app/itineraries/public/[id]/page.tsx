@@ -3,11 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { CloneItineraryButton } from "@/components/itineraries/public/CloneItineraryButton";
 import { serverApiFetch } from "@/lib/api/server";
 import { ApiError, resolveAssetUrl } from "@/lib/api/client";
 import { authorName, type PublicItinerary } from "@/lib/api/itineraries";
+import { ReportTargetType } from "@/types/enums";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -80,8 +82,14 @@ export default async function PublicItineraryPage({
           </p>
         )}
       </header>
-      <Card>
+      <Card className="flex flex-wrap items-center justify-between gap-4">
         <CloneItineraryButton id={plan._id} />
+        <ReportContentSlot
+          targetType={ReportTargetType.ITINERARY}
+          targetId={plan._id}
+          label="Report itinerary"
+          targetTitle={plan.title}
+        />
       </Card>
       {!plan.days.length && (
         <EmptyState
