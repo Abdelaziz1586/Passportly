@@ -2046,3 +2046,16 @@ Implement #145 [M2-15] Airline Moderator Flights & Cabin Inventory Management (/
 How the output was used:
 Added GET /api/airlines/:id/flights (AirlineFlightsQuery, AirlinesController.listAirlineFlights, FlightsService.listAirlineFlights with moderator ownership enforcement and full cabin inventory counts), unit tests in backend/src/modules/flights/airline-flights.spec.ts, API docs in docs/api/airline-flight-management.md, frontend/src/lib/api/airline-flights.ts, AirlineFlightsWorkspace.tsx (create/edit flight modals with airport-local datetime inputs, cabin inventory editor/creator, explicit cancellation confirmation modal with reason + checkbox warning), and Dynamic SSR routes under frontend/src/app/moderator/airline/flights/. Verified backend lint/build/tests and frontend lint/typecheck/build.
 ================================================
+
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-32 (#162, ITN-14, ITN-16, ITN-18)
+
+Prompt:
+Implement independent itinerary budgeting panels with daily categorized expenses, intercity transport CRUD, display-currency conversion through the backend and clear invalid-currency/FX-unavailability errors.
+
+How the output was used:
+Built a routable budget tab at /itineraries/[id]/budget and reusable budget panels. Added expense and transport forms, original-versus-converted line items, category totals, delete confirmation, and clean 400/503 error handling while retaining original costs. Reused the authenticated API client and semantic UI primitives. Frontend lint, typecheck and production build passed.
+================================================
