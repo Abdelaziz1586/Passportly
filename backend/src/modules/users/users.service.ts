@@ -270,6 +270,11 @@ export class UsersService {
       'jwt.cookieSecure',
       false,
     );
+    const cookieSameSite = this.configService.get<'lax' | 'strict' | 'none'>(
+      'jwt.cookieSameSite',
+      'lax',
+    );
+    const cookieDomain = this.configService.get<string>('jwt.cookieDomain');
 
     return {
       response: {
@@ -280,9 +285,10 @@ export class UsersService {
       cookieName,
       clearCookieOptions: {
         httpOnly: true,
-        sameSite: 'lax',
+        sameSite: cookieSameSite,
         secure: cookieSecure,
         path: '/',
+        ...(cookieDomain ? { domain: cookieDomain } : {}),
       },
     };
   }
