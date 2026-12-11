@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as React from 'react';
 import { Check, Edit3, MessageSquare, Send, Trash2, User as UserIcon, X } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
@@ -33,11 +34,27 @@ export function CommentsSection({
   initialComments,
   initialCommentsCount,
 }: CommentsSectionProps) {
+  const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
 
   const [comments, setComments] = React.useState<BlogCommentItem[]>(initialComments);
   const [commentsCount, setCommentsCount] = React.useState<number>(initialCommentsCount);
+
+  React.useEffect(() => {
+    setComments(initialComments);
+    setCommentsCount(initialCommentsCount);
+  }, [initialComments, initialCommentsCount]);
+
+  const revalidatePost = () => {
+    void fetch('/api/revalidate/blog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ postId }),
+    })
+      .then(() => router.refresh())
+      .catch(() => undefined);
+  };
   const [newContent, setNewContent] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -84,6 +101,7 @@ export function CommentsSection({
       setComments((prev) => [...prev, hydrated]);
       setCommentsCount((prev) => prev + 1);
       setNewContent('');
+      revalidatePost();
       toast({
         variant: 'success',
         title: 'Comment posted',
@@ -130,6 +148,7 @@ export function CommentsSection({
       );
       setEditingId(null);
       setEditingContent('');
+      revalidatePost();
       toast({
         variant: 'success',
         title: 'Comment updated',
@@ -150,6 +169,7 @@ export function CommentsSection({
       setComments((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       setCommentsCount((prev) => Math.max(0, prev - 1));
       setDeleteTarget(null);
+      revalidatePost();
       toast({
         variant: 'info',
         title: 'Comment deleted',

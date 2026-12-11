@@ -11,7 +11,7 @@ import { Role } from "@/types/enums";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Hotel profile & policies | Passportly",
+  title: "Hotel profile & policies",
 };
 export default async function HotelProfilePage() {
   let user: AuthMeResponse;

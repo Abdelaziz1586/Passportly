@@ -17,6 +17,7 @@ import { getBookingStatusVariant } from '@/config/theme';
 import {
   formatCabinLabel,
   formatMoney,
+  formatUtcDateTime,
   listFlightBookings,
   type FlightBookingListItem,
 } from '@/lib/api/bookings';
@@ -209,7 +210,7 @@ export function MyFlightBookingsList() {
                     <div>
                       <p className="text-xs">Departure (UTC)</p>
                       <p className="font-medium text-text">
-                        {firstLeg ? formatDateTime(firstLeg.departureTime) : '—'}
+                        {firstLeg ? formatUtcDateTime(firstLeg.departureTime) : '—'}
                       </p>
                     </div>
                   </div>

@@ -11,7 +11,7 @@ import { Role } from '@/types/enums';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Manage Airline Flights | Passportly',
+  title: 'Manage Airline Flights',
   description: 'Create, update, and cancel flights and manage cabin inventory.',
 };
 

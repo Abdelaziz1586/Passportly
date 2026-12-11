@@ -350,12 +350,16 @@ export function HotelDetailView({
                     </h3>
                     <p className="mt-1 text-sm text-text-muted">
                       {room.roomType} ·{" "}
-                      {room.bedConfiguration || `${room.numberOfBeds} beds`}
+                      {room.bedConfiguration ||
+                        `${room.numberOfBeds} ${room.numberOfBeds === 1 ? "bed" : "beds"}`}
                     </p>
                     <p className="mt-2 text-xs text-text-muted">
-                      Up to {room.maxOccupancy} guests ·{" "}
-                      {room.maxAdults ?? room.maxOccupancy} adults ·{" "}
-                      {room.maxChildren ?? 0} children
+                      Up to {room.maxOccupancy}{" "}
+                      {room.maxOccupancy === 1 ? "guest" : "guests"} ·{" "}
+                      {room.maxAdults ?? room.maxOccupancy}{" "}
+                      {(room.maxAdults ?? room.maxOccupancy) === 1 ? "adult" : "adults"} ·{" "}
+                      {room.maxChildren ?? 0}{" "}
+                      {(room.maxChildren ?? 0) === 1 ? "child" : "children"}
                     </p>
                   </div>
                   <div className="text-right">
@@ -363,7 +367,7 @@ export function HotelDetailView({
                       {money(room.totalStayPrice, room.currency)}
                     </p>
                     <p className="text-xs text-text-muted">
-                      {room.nights} nights ·{" "}
+                      {room.nights} {room.nights === 1 ? "night" : "nights"} ·{" "}
                       {money(room.averagePricePerNight, room.currency)}{" "}
                       avg/night
                     </p>

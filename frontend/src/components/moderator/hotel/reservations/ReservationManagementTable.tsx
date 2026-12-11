@@ -414,8 +414,11 @@ export function ReservationManagementTable({
                     {room.roomName} × {room.quantity}
                   </p>
                   <p className="mt-1 text-xs text-text-muted">
-                    {room.adults ?? "Unspecified"} adults ·{" "}
-                    {room.childrenAges?.length ?? 0} children
+                    {room.adults !== undefined && room.adults !== null
+                      ? `${room.adults} ${room.adults === 1 ? "adult" : "adults"}`
+                      : "Unspecified adults"}{" "}
+                    · {room.childrenAges?.length ?? 0}{" "}
+                    {(room.childrenAges?.length ?? 0) === 1 ? "child" : "children"}
                     {room.childrenAges?.length
                       ? ` (ages ${room.childrenAges.join(", ")})`
                       : ""}

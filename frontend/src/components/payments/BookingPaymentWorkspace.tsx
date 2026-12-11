@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
-import { loadStripe, type Stripe } from '@stripe/stripe-js';
+import type { Stripe } from '@stripe/stripe-js';
+import { loadStripe } from '@stripe/stripe-js/pure';
 import { Elements } from '@stripe/react-stripe-js';
 import {
   ArrowLeft,
@@ -363,8 +364,9 @@ export function BookingPaymentWorkspace({
                 className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary"
               />
               <span>
-                I have read and accept the provider&apos;s baggage, check-in, and cancellation
-                policies shown above.
+                {bookingType === BookingType.FLIGHT
+                  ? "I have read and accept the airline's baggage and cancellation policies shown above."
+                  : "I have read and accept the hotel's check-in, property rules, and cancellation policies shown above."}
               </span>
             </label>
             <Button

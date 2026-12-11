@@ -12,7 +12,7 @@ import { Role } from '@/types/enums';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Airline Profile & Policies | Passportly',
+  title: 'Airline Profile & Policies',
   description: 'Manage your assigned airline profile, baggage allowances, and cancellation policy.',
 };
 

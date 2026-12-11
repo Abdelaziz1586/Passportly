@@ -269,14 +269,17 @@ export function RoomManagementWorkspace({
             </div>
             <p className="text-sm text-text-muted">
               {room.roomType} ·{" "}
-              {room.bedConfiguration || `${room.numberOfBeds} beds`}
+              {room.bedConfiguration ||
+                `${room.numberOfBeds} ${room.numberOfBeds === 1 ? "bed" : "beds"}`}
             </p>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <dt className="text-xs text-text-muted">Maximum guests</dt>
                 <dd className="mt-1 text-text">
-                  {room.maxOccupancy} ({room.maxAdults ?? 1} adults /{" "}
-                  {room.maxChildren ?? 0} children)
+                  {room.maxOccupancy} ({room.maxAdults ?? 1}{" "}
+                  {(room.maxAdults ?? 1) === 1 ? "adult" : "adults"} /{" "}
+                  {room.maxChildren ?? 0}{" "}
+                  {(room.maxChildren ?? 0) === 1 ? "child" : "children"})
                 </dd>
               </div>
               <div>

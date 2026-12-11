@@ -9,7 +9,7 @@ import {
   type ManagedCalendar,
 } from "@/lib/api/hotel-room-management";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Hotel availability | Passportly" };
+export const metadata: Metadata = { title: "Hotel availability" };
 type Params = Record<string, string | string[] | undefined>;
 const first = (value: Params[string]) =>
   Array.isArray(value) ? (value[0] ?? "") : (value ?? "");

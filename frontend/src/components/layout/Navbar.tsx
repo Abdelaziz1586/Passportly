@@ -53,16 +53,21 @@ export function Navbar() {
       )}
 
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2.5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3 xl:gap-4">
+            <Link href="/" className="flex shrink-0 items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
                 <Compass className="h-5 w-5" />
               </span>
-              <span className="text-lg font-bold tracking-tight text-text">{BRAND.name}</span>
+              <span className="whitespace-nowrap text-lg font-bold tracking-tight text-text">
+                {BRAND.name}
+              </span>
             </Link>
 
-            <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            <nav
+              className="hidden min-w-0 items-center gap-0.5 lg:flex"
+              aria-label="Main navigation"
+            >
               {allLinks.map((item) => {
                 const isActive =
                   item.href === '/' ? pathname === '/' : pathname?.startsWith(item.href);
@@ -70,7 +75,7 @@ export function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition-colors xl:px-2.5 ${
                       isActive
                         ? 'bg-primary-soft text-primary'
                         : 'text-text-muted hover:bg-surface-muted hover:text-text'
@@ -83,7 +88,7 @@ export function Navbar() {
             </nav>
           </div>
 
-          <div className="hidden items-center gap-2.5 lg:flex">
+          <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
             {isLoading ? (
               <div className="h-9 w-28 animate-pulse rounded-lg bg-surface-muted" />
             ) : isAuthenticated && user ? (
@@ -91,11 +96,13 @@ export function Navbar() {
                 <NotificationBellSlot />
                 <Link
                   href="/profile"
-                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text transition-colors hover:bg-surface-muted"
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-surface px-2.5 py-1.5 text-sm font-medium text-text transition-colors hover:bg-surface-muted"
                 >
-                  <UserIcon className="h-4 w-4 text-primary" />
-                  <span>{user.firstName}</span>
-                  <Badge variant="primary">{getRoleLabel(user.role)}</Badge>
+                  <UserIcon className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="max-w-20 truncate">{user.firstName}</span>
+                  <Badge variant="primary" className="hidden 2xl:inline-flex">
+                    {getRoleLabel(user.role)}
+                  </Badge>
                 </Link>
                 <Button
                   variant="ghost"
@@ -103,20 +110,21 @@ export function Navbar() {
                   onClick={() => void handleLogout()}
                   isLoading={loggingOut}
                   aria-label="Log out"
+                  className="shrink-0 whitespace-nowrap px-2"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>Log out</span>
+                  <span className="hidden 2xl:inline">Log out</span>
                 </Button>
               </>
             ) : (
               <>
                 <Link href="/login">
-                  <Button variant="ghost" size="sm">
+                  <Button variant="ghost" size="sm" className="whitespace-nowrap">
                     Sign in
                   </Button>
                 </Link>
                 <Link href="/register">
-                  <Button variant="primary" size="sm">
+                  <Button variant="primary" size="sm" className="whitespace-nowrap">
                     Create account
                   </Button>
                 </Link>

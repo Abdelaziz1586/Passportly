@@ -302,14 +302,20 @@ export function FlightDetailView({ flight, context }: FlightDetailViewProps) {
                   <div className="flex justify-between gap-3">
                     <dt className="text-text-muted">Carry-on included</dt>
                     <dd className="font-medium text-text">
-                      {baggage.carryOnBagsIncluded ?? 1} bag ({baggage.carryOnMaxWeightKg ?? 7} kg)
+                      {baggage.carryOnBagsIncluded ?? 1}{' '}
+                      {(baggage.carryOnBagsIncluded ?? 1) === 1 ? 'bag' : 'bags'} (
+                      {baggage.carryOnMaxWeightKg ?? 7} kg)
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
                     <dt className="text-text-muted">Standard checked bags</dt>
                     <dd className="font-medium text-text">
-                      {selectedCabin?.checkedBagsIncluded ?? baggage.checkedBagsIncluded ?? 1} bag (
-                      {selectedCabin?.checkedBagMaxWeightKg ?? baggage.checkedBagMaxWeightKg ?? 23} kg)
+                      {selectedCabin?.checkedBagsIncluded ?? baggage.checkedBagsIncluded ?? 1}{' '}
+                      {(selectedCabin?.checkedBagsIncluded ?? baggage.checkedBagsIncluded ?? 1) === 1
+                        ? 'bag'
+                        : 'bags'}{' '}
+                      ({selectedCabin?.checkedBagMaxWeightKg ?? baggage.checkedBagMaxWeightKg ?? 23}{' '}
+                      kg)
                     </dd>
                   </div>
                   {baggage.extraBagFee !== undefined && (
