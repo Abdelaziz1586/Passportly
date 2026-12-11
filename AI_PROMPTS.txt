@@ -1175,6 +1175,19 @@ How the output was used:
 Create a private itinerary. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Restored the uploads module already imported by AppModule but omitted from Git by an ignore rule, and added isolated database test infrastructure. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-30 (#160, ITN-01, ITN-03, ITN-20)
+
+Prompt:
+Finish AhmedAmer29's assigned itinerary management task from updated develop, using the existing cookie-authenticated API, shared UI and theme rules, in its own branch and PR.
+
+How the output was used:
+Built a dynamic SSR owner list with pagination, search and visibility filters; private itinerary creation; metadata and display-currency settings; explicit public-sharing confirmation; and permanent-delete confirmation. Preserved country selections if reference data fails and surfaced mutation errors without silently discarding form input.
+================================================
+
 
 ================================================
 Date: 2026-11-19
@@ -1243,6 +1256,19 @@ Implement my assigned Passportly Jira tasks following the repository architectur
 
 How the output was used:
 Append an itinerary day. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-31 (#161, ITN-05, ITN-07, ITN-08, ITN-10, ITN-12, GEN-08)
+
+Prompt:
+Implement the day-by-day itinerary and activity editor independently from develop, including day reordering, reference-city selection, activity images and destructive-action confirmation.
+
+How the output was used:
+Created dynamic SSR itinerary detail/edit routes and a client editor. Added day/activity CRUD forms, reference city and attraction choices, time-range validation, accessible move-day controls, image upload/removal, confirmation dialogs and authoritative refetching so renumbered days, dates and cities reflect backend results. Added links to independent budget, search and booking/export tabs under the itinerary workspace.
 ================================================
 
 
@@ -1480,6 +1506,19 @@ Implement my assigned Passportly Jira tasks following the repository architectur
 
 How the output was used:
 Search and filter public itineraries. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
+================================================
+
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-29 (#159, ITN-20, ITN-21)
+
+Prompt:
+Fetch the latest GitHub updates and finish the tasks assigned to AhmedAmer29, following AGENTS.md, CLAUDE.md and the project rules, with one independent branch and PR per task.
+
+How the output was used:
+Implemented dynamic server-rendered public itinerary search with country, duration and sort filters; public detail pages with 60-second ISR, SEO metadata, author/source attribution and day/activity images; authenticated cloning into a private copy and redirect to its editor. Reused the shared API clients, cookie authentication, UI primitives and semantic theme tokens.
 ================================================
 
 
