@@ -20,6 +20,7 @@ export function Navbar() {
 
   const roleLinks = user ? ROLE_NAV_LINKS[user.role] ?? [] : [];
   const allLinks = [...PUBLIC_NAV_LINKS, ...roleLinks];
+  const isCompactNav = allLinks.length > 9;
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -75,7 +76,11 @@ export function Navbar() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-medium transition-colors xl:px-2.5 ${
+                    className={`shrink-0 whitespace-nowrap rounded-lg font-medium transition-colors ${
+                      isCompactNav
+                        ? 'px-1.5 py-1.5 text-xs xl:px-2 xl:text-[13px]'
+                        : 'px-2 py-1.5 text-sm xl:px-2.5'
+                    } ${
                       isActive
                         ? 'bg-primary-soft text-primary'
                         : 'text-text-muted hover:bg-surface-muted hover:text-text'
