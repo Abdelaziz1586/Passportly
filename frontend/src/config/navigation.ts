@@ -32,6 +32,7 @@ export const ROLE_NAV_LINKS: Record<Role, NavLinkItem[]> = {
   ],
   [Role.ADMIN]: [
     { label: 'Admin Console', href: '/admin' },
+    { label: 'Analytics', href: '/admin/analytics' },
     { label: 'Accounts', href: '/admin/accounts' },
     { label: 'Providers', href: '/admin/providers' },
     { label: 'Reports', href: '/admin/reports' },
