@@ -1397,6 +1397,19 @@ How the output was used:
 Add a daily budget entry. Reused and corrected the previously unmerged itinerary implementation, limited this commit to the ticket endpoint and its required DTOs/helpers, and ran lint, build and the available regression tests before committing. Dependencies are recorded in the pull request; later ticket endpoints remain unimplemented until their own commits.
 ================================================
 
+================================================
+Date: 2026-12-11
+Student: Ahmed Amer
+Tool: Codex
+Related Requirement: M2-32 (#162, ITN-14, ITN-16, ITN-18)
+
+Prompt:
+Implement independent itinerary budgeting panels with daily categorized expenses, intercity transport CRUD, display-currency conversion through the backend and clear invalid-currency/FX-unavailability errors.
+
+How the output was used:
+Built a routable budget tab at /itineraries/[id]/budget and reusable budget panels. Added expense and transport forms, original-versus-converted line items, category totals, delete confirmation, and clean 400/503 error handling while retaining original costs. Reused the authenticated API client and semantic UI primitives. Frontend lint, typecheck and production build passed.
+================================================
+
 
 ================================================
 Date: 2026-11-19
