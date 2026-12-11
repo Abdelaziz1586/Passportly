@@ -8,6 +8,7 @@ import {
   PostGallery,
 } from '@/components/blog/interactions';
 import { AttachedItineraryCard } from '@/components/blog/itinerary-attach';
+import { FavouriteButton } from '@/components/favourites/FavouriteButton';
 import { ReportContentSlot } from '@/components/slots/ReportContentSlot';
 import { Badge, Card, ErrorBanner } from '@/components/ui';
 import { BRAND } from '@/config/theme';
@@ -15,7 +16,7 @@ import { formatBlogDate, getAuthorDisplay } from '@/lib/api/blog';
 import { blogServerApi } from '@/lib/api/blog-server';
 import { ApiError, getErrorMessage, resolveAssetUrl } from '@/lib/api/client';
 import { BlogPostDetail } from '@/types/blog';
-import { ReportTargetType } from '@/types/enums';
+import { FavouriteTargetType, ReportTargetType } from '@/types/enums';
 
 export const revalidate = 60;
 
@@ -155,6 +156,11 @@ export default async function BlogPostDetailPage({
 
             <div className="flex flex-wrap items-center gap-2">
               <LikeButton postId={post.id} initialLikesCount={post.likesCount} />
+              <FavouriteButton
+                targetType={FavouriteTargetType.BLOG_POST}
+                targetId={post.id}
+                label="Save Story"
+              />
               <ReportContentSlot
                 targetType={ReportTargetType.BLOG_POST}
                 targetId={post.id}

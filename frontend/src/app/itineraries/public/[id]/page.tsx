@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { FavouriteButton } from "@/components/favourites/FavouriteButton";
 import { ReportContentSlot } from "@/components/slots/ReportContentSlot";
 import { Card, Badge, EmptyState } from "@/components/ui";
 import { CloneItineraryButton } from "@/components/itineraries/public/CloneItineraryButton";
 import { serverApiFetch } from "@/lib/api/server";
 import { ApiError, resolveAssetUrl } from "@/lib/api/client";
 import { authorName, type PublicItinerary } from "@/lib/api/itineraries";
-import { ReportTargetType } from "@/types/enums";
+import { FavouriteTargetType, ReportTargetType } from "@/types/enums";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -83,7 +84,14 @@ export default async function PublicItineraryPage({
         )}
       </header>
       <Card className="flex flex-wrap items-center justify-between gap-4">
-        <CloneItineraryButton id={plan._id} />
+        <div className="flex flex-wrap items-center gap-3">
+          <CloneItineraryButton id={plan._id} />
+          <FavouriteButton
+            targetType={FavouriteTargetType.ITINERARY}
+            targetId={plan._id}
+            label="Save Itinerary"
+          />
+        </div>
         <ReportContentSlot
           targetType={ReportTargetType.ITINERARY}
           targetId={plan._id}
