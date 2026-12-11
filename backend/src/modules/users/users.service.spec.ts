@@ -107,6 +107,7 @@ describe('UsersService (ACC-11 getMyProfile)', () => {
       role: Role.REGISTERED_USER,
       status: AccountStatus.ACTIVE,
       isEmailVerified: true,
+      emailNotificationsEnabled: true,
       mustChangePassword: false,
       createdAt,
       updatedAt,
@@ -370,6 +371,7 @@ describe('UsersService (ACC-09 updateMyProfile)', () => {
       role: Role.REGISTERED_USER,
       status: AccountStatus.ACTIVE,
       isEmailVerified: true,
+      emailNotificationsEnabled: true,
       mustChangePassword: false,
     });
   });

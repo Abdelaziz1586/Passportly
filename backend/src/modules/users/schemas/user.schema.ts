@@ -57,6 +57,9 @@ export class User {
   @Prop({ default: false })
   isEmailVerified: boolean;
 
+  @Prop({ default: true })
+  emailNotificationsEnabled: boolean;
+
   @Prop({ select: false })
   emailVerificationToken?: string;
 

@@ -47,6 +47,7 @@ type LeanUserProfile = {
   role: Role;
   status: AccountStatus;
   isEmailVerified: boolean;
+  emailNotificationsEnabled?: boolean;
   mustChangePassword?: boolean;
   lastLoginAt?: Date;
   suspendedAt?: Date;
@@ -181,6 +182,9 @@ export class UsersService {
         );
       }
       setFields.preferredCurrency = currency;
+    }
+    if (dto.emailNotificationsEnabled !== undefined) {
+      setFields.emailNotificationsEnabled = dto.emailNotificationsEnabled;
     }
 
     const updateOps: Record<string, unknown> = {};
@@ -349,6 +353,7 @@ export class UsersService {
       role: user.role,
       status: user.status,
       isEmailVerified: user.isEmailVerified,
+      emailNotificationsEnabled: user.emailNotificationsEnabled !== false,
       mustChangePassword: Boolean(user.mustChangePassword),
       ...(user.lastLoginAt !== undefined
         ? { lastLoginAt: user.lastLoginAt }

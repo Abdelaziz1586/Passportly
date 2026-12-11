@@ -40,6 +40,9 @@ export function ProfileInfoForm({ profile, onUpdated }: ProfileInfoFormProps) {
   const [bio, setBio] = React.useState(profile.bio ?? '');
   const [nationality, setNationality] = React.useState(profile.nationality ?? '');
   const [preferredCurrency, setPreferredCurrency] = React.useState(profile.preferredCurrency || 'USD');
+  const [emailNotificationsEnabled, setEmailNotificationsEnabled] = React.useState(
+    profile.emailNotificationsEnabled !== false,
+  );
 
   const [saving, setSaving] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
@@ -52,6 +55,7 @@ export function ProfileInfoForm({ profile, onUpdated }: ProfileInfoFormProps) {
     setBio(profile.bio ?? '');
     setNationality(profile.nationality ?? '');
     setPreferredCurrency(profile.preferredCurrency || 'USD');
+    setEmailNotificationsEnabled(profile.emailNotificationsEnabled !== false);
   }, [profile]);
 
   const avatarValid = isValidAvatarUrlInput(avatarUrl);
@@ -80,6 +84,7 @@ export function ProfileInfoForm({ profile, onUpdated }: ProfileInfoFormProps) {
       bio: bio.trim(),
       nationality: nationality.trim().toUpperCase(),
       preferredCurrency: preferredCurrency.trim().toUpperCase(),
+      emailNotificationsEnabled,
     };
 
     setSaving(true);
@@ -239,6 +244,22 @@ export function ProfileInfoForm({ profile, onUpdated }: ProfileInfoFormProps) {
             maxLength={500}
             hint={`${bio.length}/500 characters`}
           />
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-bg p-3.5 text-sm">
+            <input
+              type="checkbox"
+              checked={emailNotificationsEnabled}
+              onChange={(e) => setEmailNotificationsEnabled(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+            />
+            <span>
+              <span className="block font-semibold text-text">Email Notifications</span>
+              <span className="text-xs text-text-muted">
+                Receive email alerts alongside in-app notifications for booking confirmations,
+                cancellations, refunds, schedule changes, and account updates.
+              </span>
+            </span>
+          </label>
 
           <div className="flex justify-end pt-2">
             <Button type="submit" variant="primary" isLoading={saving}>
