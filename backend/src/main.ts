@@ -42,7 +42,14 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.use('/uploads', express.static(uploadDir));
+  app.use(
+    '/uploads',
+    express.static(uploadDir, {
+      setHeaders: (res) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      },
+    }),
+  );
 
   app.useGlobalPipes(
     new ValidationPipe({

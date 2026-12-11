@@ -650,8 +650,11 @@ export class RefundsService implements OnModuleInit {
             ? 'Refund failed'
             : 'Refund update',
         message: refund.reason ? `${base} Reason: ${refund.reason}.` : base,
-        relatedEntityType: 'Refund',
-        relatedEntityId: refund._id,
+        relatedEntityType:
+          refund.bookingType === BookingType.HOTEL
+            ? 'HotelBooking'
+            : 'FlightBooking',
+        relatedEntityId: refund.bookingId,
       });
     } catch (error) {
       this.logger.error(

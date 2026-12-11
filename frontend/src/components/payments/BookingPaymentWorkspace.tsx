@@ -30,7 +30,7 @@ import {
 } from '@/components/ui';
 import { getBookingStatusVariant, getPaymentStatusVariant } from '@/config/theme';
 import { formatMoney } from '@/lib/api/bookings';
-import { getErrorMessage } from '@/lib/api/client';
+import { ApiError, getErrorMessage } from '@/lib/api/client';
 import {
   acceptBookingPolicies,
   createPaymentIntent,
@@ -150,6 +150,25 @@ export function BookingPaymentWorkspace({
       setIntent(created);
       setPaymentStatus(null);
     } catch (err) {
+      if (err instanceof ApiError && err.statusCode === 409) {
+        const match = /\/payments\/([a-f\d]{24})\/retry/i.exec(err.message);
+        if (match?.[1]) {
+          try {
+            const retried = await retryPaymentIntent(match[1]);
+            setIntent(retried);
+            setPaymentStatus(null);
+            toast({
+              title: 'Payment session resumed',
+              description: 'Resumed your existing payment session before hold expiry.',
+              variant: 'info',
+            });
+            return;
+          } catch (retryErr) {
+            setPaymentError(getErrorMessage(retryErr, 'Unable to resume existing payment.'));
+            return;
+          }
+        }
+      }
       setPaymentError(
         getErrorMessage(
           err,
@@ -186,7 +205,7 @@ export function BookingPaymentWorkspace({
     setIsPolling(true);
     setPaymentError(null);
 
-    const maxAttempts = 12;
+    const maxAttempts = 30;
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       try {
         const latest = await getPaymentDetails(intent.paymentId);
